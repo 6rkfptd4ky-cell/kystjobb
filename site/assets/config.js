@@ -1,0 +1,11 @@
+// Kystjobb – innstillingar. Den offentlege nøkkelen er trygg å ha her.
+// Legg ALDRI inn secret- eller service_role-nøkkelen i denne fila.
+window.KJ_CONFIG = {
+  SUPABASE_URL: "https://wqnijqtafnikmvqwhlpy.supabase.co",
+  SUPABASE_KEY: "sb_publishable_-mPCihHuDasiJrxMqHKX4A_1yXvo39-",
+  CONTACT_EMAIL: "post@kystjobb.no",
+  FEATURED_PRICE: "1 990 kr",
+  REGIONS: ["Finnmark", "Troms", "Nordland", "Trøndelag", "Møre og Romsdal", "Vestland", "Rogaland", "Agder"],
+  TYPES: ["Driftsoperatør", "Røktar", "Brønnbåt", "Servicefartøy", "Fôrbåt", "Slakteri og prosessering", "Settefisk", "Fiskeri og mannskap", "Teknisk og vedlikehald", "Leiing og fag"],
+  EMPLOYMENT: ["Fast", "Vikariat", "Sesong", "Lærling", "Deltid"]
+};

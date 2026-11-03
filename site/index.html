@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="nn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kystjobb – ledige stillingar i havbruk og fiskeri</title>
+<meta name="description" content="Alle ledige stillingar i havbruk og fiskeri langs norskekysten, samla på éin stad. Driftsoperatør, røktar, brønnbåt, slakteri og mannskap.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..900&family=Figtree:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+<header class="bar">
+  <div class="wrap">
+    <a class="logo" href="index.html" aria-label="Kystjobb, framside">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M4 18c3-3 6-3 9 0s6 3 9 0 5-3 6-1" fill="none" stroke="#D9654B" stroke-width="2.5" stroke-linecap="round"/></svg>
+      Kystjobb
+    </a>
+    <nav class="menu" aria-label="Hovudmeny">
+      <a href="#stillingar">Ledige stillingar</a>
+      <a href="#varsel">Jobbvarsel</a>
+      <a href="#kontakt">Kontakt</a>
+    </nav>
+    <a class="btn sm" href="bedrift.html">For bedrifter</a>
+  </div>
+</header>
+
+<div class="hero">
+  <div class="wrap">
+    <h1>Alle jobbane i <em>havbruk og fiskeri</em>. Éin stad.</h1>
+    <p class="lead">Driftsoperatør, røktar, brønnbåt, slakteri, fôrbåt og mannskap. Vi samlar stillingane frå heile kysten, så du slepp å leite gjennom alt anna.</p>
+    <form class="search" id="searchForm" role="search">
+      <input id="q" type="text" placeholder="Stilling, bedrift eller stad" aria-label="Søk i stillingar">
+      <select id="region" aria-label="Fylke"><option value="">Heile kysten</option></select>
+      <button class="btn" type="submit">Finn jobb</button>
+    </form>
+    <div class="stats" aria-label="Oversikt">
+      <div><b id="statJobs">–</b>ledige stillingar</div>
+      <div><b id="statCos">–</b>arbeidsgivarar</div>
+    </div>
+  </div>
+  <svg class="tide" viewBox="0 0 1200 48" preserveAspectRatio="none" aria-hidden="true"><path fill="currentColor" d="M0 48V26c100-18 200-18 300 0s200 18 300 0 200-18 300 0 200 18 300 0v22z"/></svg>
+</div>
+
+<main>
+  <section id="stillingar">
+    <div class="wrap">
+      <div class="section-head">
+        <div><div class="eyebrow">Ledige stillingar</div><h2>Finn neste tur</h2></div>
+        <span class="count" id="count" aria-live="polite"></span>
+      </div>
+      <div class="chips" id="chips" role="group" aria-label="Stillingstype"></div>
+      <div class="jobs" id="jobs">
+        <div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div>
+      </div>
+    </div>
+  </section>
+
+  <section style="padding-top:8px">
+    <div class="wrap split">
+      <div class="panel dark" id="varsel">
+        <div><div class="eyebrow" style="color:inherit;opacity:.7">Gratis</div><h2>Få jobbvarsel</h2></div>
+        <p>Vi sender deg nye stillingar på e-post når dei kjem inn. Maks éin e-post i veka, og du kan melde deg av når som helst.</p>
+        <form id="alertForm">
+          <label for="aEmail">E-post<input id="aEmail" type="email" required autocomplete="email" placeholder="namn@epost.no"></label>
+          <div class="row">
+            <label for="aRegion">Fylke<select id="aRegion"><option value="">Heile kysten</option></select></label>
+            <label for="aType">Stillingstype<select id="aType"><option value="">Alle typar</option></select></label>
+          </div>
+          <button class="btn" type="submit">Meld meg på</button>
+          <div class="status" id="alertStatus" role="status"></div>
+        </form>
+      </div>
+      <div class="panel" id="bedrift">
+        <div><div class="eyebrow">For bedrifter</div><h2>Legg ut ei stilling</h2></div>
+        <p>Nå folk som berre ser etter jobb i havbruk og fiskeri. Lag ein bedriftskonto, last opp logoen og legg ut stillinga på nokre minutt. Dei første bedriftene legg ut gratis.</p>
+        <div class="plans">
+          <div class="plan"><span class="eyebrow">Basis</span><b>0 kr</b><small class="muted">Annonsen ligg ute til søknadsfristen</small></div>
+          <div class="plan pick"><span class="eyebrow">Framheva</span><b id="featPrice">1 990 kr</b><small>Øvst i lista og med i jobbvarselet</small></div>
+        </div>
+        <div><a class="btn" href="bedrift.html">Lag bedriftskonto</a></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer id="kontakt">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <a class="logo" href="index.html" style="color:inherit">
+          <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M4 18c3-3 6-3 9 0s6 3 9 0 5-3 6-1" fill="none" stroke="#D9654B" stroke-width="2.5" stroke-linecap="round"/></svg>
+          Kystjobb
+        </a>
+        <p style="margin-top:10px">Jobbtavla for havbruk og fiskeri. Alle operative stillingar langs kysten, samla på éin stad.</p>
+        <h4 style="margin-top:22px">E-post</h4>
+        <p class="mail js-contact-email">post@kystjobb.no</p>
+        <div class="foot-links">
+          <a href="#stillingar">Ledige stillingar</a>
+          <a href="#varsel">Jobbvarsel</a>
+          <a href="bedrift.html">For bedrifter</a>
+        </div>
+      </div>
+      <div>
+        <h4>Kontakt oss</h4>
+        <form id="contactForm" name="kontakt" method="POST" data-netlify="true" netlify-honeypot="bot-field">
+          <input type="hidden" name="form-name" value="kontakt">
+          <input type="hidden" name="subject" id="cSubject" value="[Kystjobb – Anna] Ny melding">
+          <p hidden><label>Ikkje fyll ut: <input name="bot-field"></label></p>
+          <div class="row">
+            <label for="cName">Namn<input id="cName" name="namn" type="text" required autocomplete="name"></label>
+            <label for="cEmail">E-post<input id="cEmail" name="epost" type="email" required autocomplete="email"></label>
+          </div>
+          <label for="cTopic">Kva gjeld det?
+            <select id="cTopic" name="kategori" required>
+              <option value="Bedrift">Legge ut stilling / bedrift</option>
+              <option value="Jobbsøkar">Spørsmål om ei stilling</option>
+              <option value="Jobbsøkar">Jobbvarsel</option>
+              <option value="Faktura">Faktura og betaling</option>
+              <option value="Anna" selected>Anna</option>
+            </select>
+          </label>
+          <label for="cMsg">Melding<textarea id="cMsg" name="melding" required></textarea></label>
+          <button class="btn" type="submit">Send melding</button>
+          <div class="status" id="contactStatus" role="status"></div>
+        </form>
+      </div>
+    </div>
+    <div class="foot-bottom"><span>© <span class="js-year">2026</span> Kystjobb</span><span>Stillingar frå NAV er merka med kjelde.</span></div>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.js"></script>
+<script src="assets/config.js"></script>
+<script src="assets/common.js"></script>
+<script src="assets/contact.js"></script>
+<script>
+(function () {
+  const { C, sb, esc, $, logoHtml, fmtDate, agoText, daysAgo, fillSelect, setStatus } = KJ;
+  fillSelect($("#region"), C.REGIONS); fillSelect($("#aRegion"), C.REGIONS); fillSelect($("#aType"), C.TYPES);
+  $("#featPrice").textContent = C.FEATURED_PRICE;
+
+  const state = { q: "", region: "", type: "" };
+  let JOBS = [];
+
+  const chips = $("#chips");
+  ["Alle", ...C.TYPES].forEach((t) => {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "chip"; b.textContent = t;
+    b.setAttribute("aria-pressed", t === "Alle" ? "true" : "false");
+    b.addEventListener("click", () => {
+      state.type = t === "Alle" ? "" : t;
+      chips.querySelectorAll(".chip").forEach((c) => c.setAttribute("aria-pressed", c === b ? "true" : "false"));
+      render();
+    });
+    chips.appendChild(b);
+  });
+
+  function applyHtml(j) {
+    const parts = [];
+    if (j.apply_url) parts.push(`<a class="btn" href="${esc(j.apply_url)}" target="_blank" rel="noopener">Søk på stillinga</a>`);
+    if (j.apply_email) parts.push(`<span>Søknad til <b style="user-select:all">${esc(j.apply_email)}</b></span>`);
+    if (j.source === "nav" && j.source_url) parts.push(`<a href="${esc(j.source_url)}" target="_blank" rel="noopener" class="muted">Kjelde: NAV</a>`);
+    return parts.length ? `<div class="apply-row">${parts.join("")}</div>` : "";
+  }
+
+  function render() {
+    const q = state.q.trim().toLowerCase();
+    const list = JOBS.filter((j) =>
+      (!state.region || j.region === state.region) &&
+      (!state.type || j.type === state.type) &&
+      (!q || [j.title, j.company_name, j.place, j.region, j.type, j.turnus, j.employment].join(" ").toLowerCase().includes(q)));
+    $("#count").textContent = list.length + (list.length === 1 ? " stilling" : " stillingar");
+    const box = $("#jobs");
+    if (!JOBS.length) { box.innerHTML = '<div class="empty">Det ligg ingen stillingar ute akkurat no. Meld deg på jobbvarsel, så får du beskjed når nye kjem.</div>'; return; }
+    if (!list.length) { box.innerHTML = '<div class="empty">Ingen stillingar passar søket. Prøv eit anna fylke eller ein annan stillingstype.</div>'; return; }
+    box.innerHTML = list.map((j) => `
+      <details class="job${j.featured ? " featured" : ""}">
+        <summary>
+          ${logoHtml(j.company_name, j.logo_path)}
+          <div><h3>${esc(j.title)}</h3><div class="co">${esc(j.company_name)}</div></div>
+          <div class="side">
+            <div class="tags">${j.featured ? '<span class="tag hot">Framheva</span>' : ""}${daysAgo(j.created_at) <= 3 ? '<span class="tag new">Ny</span>' : ""}${j.employment ? `<span class="tag">${esc(j.employment)}</span>` : ""}</div>
+            ${j.deadline ? `<span class="frist">Frist ${fmtDate(j.deadline)}</span>` : '<span class="frist">Snarast</span>'}
+          </div>
+          <div class="meta">
+            <span>${esc(j.place)}, ${esc(j.region)}</span>
+            <span>${esc(j.type)}</span>
+            ${j.turnus ? `<span>Turnus ${esc(j.turnus)}</span>` : ""}
+            <span>Lagt ut ${agoText(j.created_at).toLowerCase()}</span>
+          </div>
+        </summary>
+        <div class="body">
+          ${j.description ? `<p>${esc(j.description)}</p>` : ""}
+          <div class="facts">
+            <div><small>Stillingstype</small>${esc(j.type)}</div>
+            ${j.turnus ? `<div><small>Turnus</small>${esc(j.turnus)}</div>` : ""}
+            ${j.employment ? `<div><small>Tilsetjing</small>${esc(j.employment)}</div>` : ""}
+            <div><small>Søknadsfrist</small>${j.deadline ? fmtDate(j.deadline) : "Snarast"}</div>
+          </div>
+          ${applyHtml(j)}
+        </div>
+      </details>`).join("");
+  }
+
+  async function load() {
+    const today = new Date().toISOString().slice(0, 10);
+    const { data, error } = await sb.from("jobs")
+      .select("id,title,company_name,logo_path,place,region,type,employment,turnus,deadline,description,apply_url,apply_email,source,source_url,featured,created_at")
+      .eq("status", "approved")
+      .or(`deadline.is.null,deadline.gte.${today}`)
+      .order("featured", { ascending: false })
+      .order("created_at", { ascending: false })
+      .limit(500);
+    if (error) { $("#jobs").innerHTML = '<div class="empty">Fekk ikkje henta stillingane. Last sida på nytt om litt.</div>'; console.error(error); return; }
+    JOBS = data || [];
+    $("#statJobs").textContent = JOBS.length;
+    $("#statCos").textContent = new Set(JOBS.map((j) => j.company_name)).size;
+    render();
+  }
+
+  $("#searchForm").addEventListener("submit", (e) => { e.preventDefault(); state.q = $("#q").value; state.region = $("#region").value; render(); document.getElementById("stillingar").scrollIntoView(); });
+  $("#q").addEventListener("input", (e) => { state.q = e.target.value; render(); });
+  $("#region").addEventListener("change", (e) => { state.region = e.target.value; render(); });
+
+  $("#alertForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const st = $("#alertStatus"); setStatus(st, "Lagrar …");
+    const { error } = await sb.from("alerts").insert({ email: $("#aEmail").value.trim(), region: $("#aRegion").value || null, type: $("#aType").value || null });
+    if (error && error.code !== "23505") { setStatus(st, "Fekk ikkje lagra påmeldinga. Sjekk e-postadressa og prøv igjen.", "err"); return; }
+    setStatus(st, error ? "Du er alt påmeld med denne e-posten." : "Du er påmeld. Nye stillingar kjem på e-post.", "ok");
+    e.target.reset();
+  });
+
+  load();
+})();
+</script>
+</body>
+</html>

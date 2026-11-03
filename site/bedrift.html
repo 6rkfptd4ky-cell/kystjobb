@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="nn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>For bedrifter – Kystjobb</title>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..900&family=Figtree:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+<header class="bar">
+  <div class="wrap">
+    <a class="logo" href="index.html" aria-label="Kystjobb, framside">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M4 18c3-3 6-3 9 0s6 3 9 0 5-3 6-1" fill="none" stroke="#D9654B" stroke-width="2.5" stroke-linecap="round"/></svg>
+      Kystjobb
+    </a>
+    <nav class="menu" aria-label="Hovudmeny"><a href="index.html">Ledige stillingar</a><a href="bedrift.html" aria-current="page">For bedrifter</a></nav>
+    <button class="btn ghost sm" id="logoutBtn" type="button" hidden>Logg ut</button>
+  </div>
+</header>
+
+<main>
+  <!-- Ikkje innlogga -->
+  <section id="authView" hidden>
+    <div class="wrap">
+      <div class="split">
+        <div style="display:grid;gap:14px;align-content:start">
+          <div class="eyebrow">For bedrifter</div>
+          <h1 style="font-size:clamp(2rem,5vw,3.2rem);font-weight:850;font-stretch:80%;text-transform:uppercase">Nå folka som vil jobbe på sjøen</h1>
+          <p class="muted" style="margin:0;max-width:52ch">Lag ein gratis bedriftskonto, last opp logoen og legg ut stillingar. Alle annonsar blir sjekka før dei går ut, vanlegvis same dag.</p>
+          <div class="plans" style="max-width:420px">
+            <div class="plan"><span class="eyebrow">Basis</span><b>0 kr</b><small class="muted">Ligg ute til fristen</small></div>
+            <div class="plan pick"><span class="eyebrow">Framheva</span><b class="js-price">1 990 kr</b><small>Øvst i lista og i jobbvarselet</small></div>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="tabs" role="tablist">
+            <button type="button" role="tab" id="tabLogin" aria-selected="true">Logg inn</button>
+            <button type="button" role="tab" id="tabSignup" aria-selected="false">Ny bedrift</button>
+          </div>
+          <form id="loginForm">
+            <label for="lEmail">E-post<input id="lEmail" type="email" required autocomplete="email"></label>
+            <label for="lPass">Passord<input id="lPass" type="password" required autocomplete="current-password"></label>
+            <button class="btn" type="submit">Logg inn</button>
+            <div class="status" id="loginStatus" role="status"></div>
+          </form>
+          <form id="signupForm" hidden>
+            <label for="sCompany">Bedriftsnamn<input id="sCompany" type="text" required autocomplete="organization" placeholder="Til dømes Fjordlaks AS"></label>
+            <label for="sEmail">E-post<input id="sEmail" type="email" required autocomplete="email"></label>
+            <label for="sPass">Passord <small>(minst 8 teikn)</small><input id="sPass" type="password" required minlength="8" autocomplete="new-password"></label>
+            <button class="btn" type="submit">Lag bedriftskonto</button>
+            <div class="status" id="signupStatus" role="status"></div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Innlogga -->
+  <section id="appView" hidden>
+    <div class="wrap" style="display:grid;gap:24px">
+      <div class="panel">
+        <div class="profile-head">
+          <span id="profileLogo"></span>
+          <div><div class="eyebrow">Bedriftsprofil</div><h2 id="profileName" style="text-transform:none;font-size:1.7rem">–</h2></div>
+        </div>
+        <form id="profileForm">
+          <div class="row">
+            <label for="pName">Bedriftsnamn<input id="pName" type="text" required></label>
+            <label for="pWeb">Nettside<input id="pWeb" type="url" placeholder="https://"></label>
+          </div>
+          <div class="row">
+            <label for="pContact">Kontakt-e-post<input id="pContact" type="email"></label>
+            <label for="pLogo">Logo <small>(PNG, JPG, WEBP eller SVG, maks 1 MB)</small><input id="pLogo" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml"></label>
+          </div>
+          <div><button class="btn ghost" type="submit">Lagre profil</button></div>
+          <div class="status" id="profileStatus" role="status"></div>
+        </form>
+      </div>
+
+      <div class="panel">
+        <div><div class="eyebrow">Ny stilling</div><h2>Legg ut ei stilling</h2></div>
+        <form id="jobForm">
+          <div class="row">
+            <label for="jTitle">Stillingstittel<input id="jTitle" type="text" required placeholder="Driftsoperatør matfisk"></label>
+            <label for="jType">Stillingstype<select id="jType" required><option value="">Vel type</option></select></label>
+          </div>
+          <div class="row">
+            <label for="jPlace">Stad<input id="jPlace" type="text" required placeholder="Kommune eller lokalitet"></label>
+            <label for="jRegion">Fylke<select id="jRegion" required><option value="">Vel fylke</option></select></label>
+          </div>
+          <div class="row">
+            <label for="jEmp">Tilsetjing<select id="jEmp"><option value="">Vel</option></select></label>
+            <label for="jTurnus">Turnus<input id="jTurnus" type="text" placeholder="7/7, 14/14, dagtid …"></label>
+            <label for="jDeadline">Søknadsfrist<input id="jDeadline" type="date"></label>
+          </div>
+          <label for="jDesc">Om stillinga<textarea id="jDesc" required placeholder="Arbeidsoppgåver, krav, kva de tilbyr"></textarea></label>
+          <div class="row">
+            <label for="jUrl">Lenke til søknad <small>(valfritt)</small><input id="jUrl" type="url" placeholder="https://"></label>
+            <label for="jMail">Eller søknad på e-post<input id="jMail" type="email"></label>
+          </div>
+          <label class="check"><input id="jFeatured" type="checkbox"> Eg ønskjer Framheva (<span class="js-price">1 990 kr</span>). Vi tek kontakt om faktura.</label>
+          <div><button class="btn" type="submit">Send inn stilling</button></div>
+          <div class="status" id="jobStatus" role="status"></div>
+        </form>
+      </div>
+
+      <div class="panel">
+        <div class="section-head" style="margin:0"><div><div class="eyebrow">Oversikt</div><h2>Stillingane dine</h2></div></div>
+        <div id="myJobs" class="muted">Hentar …</div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-bottom" style="border:0;padding:0">
+      <span>© <span class="js-year">2026</span> Kystjobb · <span class="mail js-contact-email">post@kystjobb.no</span></span>
+      <a href="index.html#kontakt">Kontakt oss</a>
+    </div>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.js"></script>
+<script src="assets/config.js"></script>
+<script src="assets/common.js"></script>
+<script>
+(function () {
+  const { C, sb, esc, $, $$, logoHtml, fmtDate, fillSelect, setStatus, uploadLogo, nbErr, toast } = KJ;
+  fillSelect($("#jType"), C.TYPES); fillSelect($("#jRegion"), C.REGIONS); fillSelect($("#jEmp"), C.EMPLOYMENT);
+  $$(".js-price").forEach((el) => (el.textContent = C.FEATURED_PRICE));
+  let company = null, user = null;
+  const STATUS = { pending: "Til godkjenning", approved: "Publisert", rejected: "Avvist" };
+
+  // Faner
+  const showTab = (signup) => {
+    $("#tabLogin").setAttribute("aria-selected", String(!signup)); $("#tabSignup").setAttribute("aria-selected", String(signup));
+    $("#loginForm").hidden = signup; $("#signupForm").hidden = !signup;
+  };
+  $("#tabLogin").onclick = () => showTab(false);
+  $("#tabSignup").onclick = () => showTab(true);
+
+  $("#loginForm").addEventListener("submit", async (e) => {
+    e.preventDefault(); const st = $("#loginStatus"); setStatus(st, "Loggar inn …");
+    const { error } = await sb.auth.signInWithPassword({ email: $("#lEmail").value.trim(), password: $("#lPass").value });
+    if (error) setStatus(st, nbErr(error), "err");
+  });
+
+  $("#signupForm").addEventListener("submit", async (e) => {
+    e.preventDefault(); const st = $("#signupStatus"); setStatus(st, "Lagar konto …");
+    const { data, error } = await sb.auth.signUp({
+      email: $("#sEmail").value.trim(), password: $("#sPass").value,
+      options: { data: { company_name: $("#sCompany").value.trim() }, emailRedirectTo: location.origin + "/bedrift.html" }
+    });
+    if (error) return setStatus(st, nbErr(error), "err");
+    if (!data.session) setStatus(st, "Kontoen er laga. Sjekk e-posten din og trykk på lenka for å stadfeste, så kan du logge inn.", "ok");
+  });
+
+  $("#logoutBtn").onclick = () => sb.auth.signOut();
+
+  async function ensureCompany() {
+    const { data, error } = await sb.from("companies").select("*").eq("owner", user.id).maybeSingle();
+    if (error) throw error;
+    if (data) return data;
+    const name = (user.user_metadata && user.user_metadata.company_name) || user.email.split("@")[1] || "Ny bedrift";
+    const ins = await sb.from("companies").insert({ owner: user.id, name, contact_email: user.email }).select().single();
+    if (ins.error) throw ins.error;
+    return ins.data;
+  }
+
+  function paintProfile() {
+    $("#profileName").textContent = company.name;
+    $("#profileLogo").innerHTML = logoHtml(company.name, company.logo_path, "mark lg");
+    $("#pName").value = company.name || ""; $("#pWeb").value = company.website || ""; $("#pContact").value = company.contact_email || "";
+  }
+
+  $("#profileForm").addEventListener("submit", async (e) => {
+    e.preventDefault(); const st = $("#profileStatus"); setStatus(st, "Lagrar …");
+    try {
+      const file = $("#pLogo").files[0];
+      const patch = { name: $("#pName").value.trim(), website: $("#pWeb").value.trim() || null, contact_email: $("#pContact").value.trim() || null };
+      if (file) patch.logo_path = await uploadLogo(file);
+      const { data, error } = await sb.from("companies").update(patch).eq("id", company.id).select().single();
+      if (error) throw error;
+      company = data; paintProfile(); $("#pLogo").value = "";
+      setStatus(st, "Profilen er lagra.", "ok");
+    } catch (err) { setStatus(st, nbErr(err), "err"); }
+  });
+
+  $("#jobForm").addEventListener("submit", async (e) => {
+    e.preventDefault(); const st = $("#jobStatus");
+    if (!$("#jUrl").value.trim() && !$("#jMail").value.trim()) return setStatus(st, "Legg inn anten ei lenke til søknad eller ei e-postadresse for søknad.", "err");
+    setStatus(st, "Sender …");
+    const wantsFeatured = $("#jFeatured").checked;
+    const row = {
+      company_id: company.id, company_name: company.name, logo_path: company.logo_path,
+      title: $("#jTitle").value.trim(), type: $("#jType").value, place: $("#jPlace").value.trim(), region: $("#jRegion").value,
+      employment: $("#jEmp").value || null, turnus: $("#jTurnus").value.trim() || null, deadline: $("#jDeadline").value || null,
+      description: $("#jDesc").value.trim(), featured_requested: wantsFeatured,
+      apply_url: $("#jUrl").value.trim() || null, apply_email: $("#jMail").value.trim() || null,
+      source: "bedrift", created_by: user.id
+    };
+    const { error } = await sb.from("jobs").insert(row);
+    if (error) return setStatus(st, "Fekk ikkje sendt stillinga: " + nbErr(error), "err");
+    setStatus(st, "Takk! Stillinga er sendt inn og blir publisert etter ein rask sjekk.", "ok");
+    e.target.reset(); loadMyJobs();
+  });
+
+  async function loadMyJobs() {
+    const { data, error } = await sb.from("jobs").select("id,title,place,region,status,deadline,created_at,featured").eq("created_by", user.id).order("created_at", { ascending: false });
+    const box = $("#myJobs");
+    if (error) { box.textContent = "Fekk ikkje henta stillingane."; return; }
+    if (!data.length) { box.innerHTML = '<div class="empty">Du har ikkje lagt ut nokon stillingar enno. Bruk skjemaet over for å legge ut den første.</div>'; return; }
+    box.className = "table-wrap";
+    box.innerHTML = `<table><thead><tr><th>Stilling</th><th>Stad</th><th>Frist</th><th>Status</th><th></th></tr></thead><tbody>${data.map((j) => `
+      <tr><td><b>${esc(j.title)}</b>${j.featured ? ' <span class="tag hot">Framheva</span>' : ""}</td><td>${esc(j.place)}, ${esc(j.region)}</td>
+      <td>${j.deadline ? fmtDate(j.deadline) : "–"}</td><td><span class="tag ${j.status}">${STATUS[j.status]}</span></td>
+      <td><button class="btn bad sm" type="button" data-del="${j.id}">Slett</button></td></tr>`).join("")}</tbody></table>`;
+  }
+  $("#myJobs").addEventListener("click", async (e) => {
+    const b = e.target.closest("[data-del]"); if (!b) return;
+    if (b.dataset.armed !== "1") { b.dataset.armed = "1"; b.textContent = "Trykk igjen for å slette"; setTimeout(() => { b.dataset.armed = ""; b.textContent = "Slett"; }, 4000); return; }
+    const { error } = await sb.from("jobs").delete().eq("id", b.dataset.del);
+    if (error) return toast("Fekk ikkje sletta stillinga.", "err");
+    toast("Stillinga er sletta."); loadMyJobs();
+  });
+
+  async function route(session) {
+    user = session ? session.user : null;
+    $("#logoutBtn").hidden = !user;
+    $("#authView").hidden = !!user; $("#appView").hidden = !user;
+    if (!user) return;
+    try { company = await ensureCompany(); paintProfile(); loadMyJobs(); }
+    catch (err) { toast("Noko gjekk gale: " + nbErr(err), "err"); }
+  }
+  sb.auth.onAuthStateChange((_ev, session) => setTimeout(() => route(session), 0));
+})();
+</script>
+</body>
+</html>

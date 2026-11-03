@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="nn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Admin – Kystjobb</title>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..900&family=Figtree:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+<header class="bar">
+  <div class="wrap">
+    <a class="logo" href="index.html">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M4 18c3-3 6-3 9 0s6 3 9 0 5-3 6-1" fill="none" stroke="#D9654B" stroke-width="2.5" stroke-linecap="round"/></svg>
+      Kystjobb <span class="tag" style="font-family:var(--font-mono)">admin</span>
+    </a>
+    <span style="margin-right:auto"></span>
+    <button class="btn ghost sm" id="logoutBtn" type="button" hidden>Logg ut</button>
+  </div>
+</header>
+
+<main>
+  <section id="loginView" hidden>
+    <div class="wrap narrow">
+      <div class="panel">
+        <h2>Admin</h2>
+        <form id="loginForm">
+          <label for="lEmail">E-post<input id="lEmail" type="email" required autocomplete="email"></label>
+          <label for="lPass">Passord<input id="lPass" type="password" required autocomplete="current-password"></label>
+          <button class="btn" type="submit">Logg inn</button>
+          <div class="status" id="loginStatus" role="status"></div>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <section id="noAccess" hidden>
+    <div class="wrap narrow"><div class="panel">
+      <h2>Ingen admin-tilgang</h2>
+      <p>Du er logga inn som <b id="whoami"></b>, men denne kontoen er ikkje admin. Køyr denne linja i Supabase → SQL Editor for å gjere han til admin:</p>
+      <pre style="white-space:pre-wrap;background:var(--bg);padding:12px;border-radius:8px;font-family:var(--font-mono);font-size:.85rem" id="adminSql"></pre>
+    </div></div>
+  </section>
+
+  <section id="adminView" hidden>
+    <div class="wrap">
+      <div class="tabs" role="tablist" id="tabs">
+        <button type="button" role="tab" data-tab="pending" aria-selected="true">Til godkjenning<span class="n" id="nPending">0</span></button>
+        <button type="button" role="tab" data-tab="approved" aria-selected="false">Publiserte<span class="n" id="nApproved">0</span></button>
+        <button type="button" role="tab" data-tab="add" aria-selected="false">Legg inn stilling</button>
+        <button type="button" role="tab" data-tab="alerts" aria-selected="false">Jobbvarsel<span class="n" id="nAlerts">0</span></button>
+      </div>
+
+      <div data-pane="pending"><div id="pendingList"></div></div>
+      <div data-pane="approved" hidden><div id="approvedList"></div></div>
+
+      <div data-pane="add" hidden>
+        <div class="panel">
+          <div><div class="eyebrow">Publiserast med ein gong</div><h2>Legg inn stilling</h2></div>
+          <p class="muted">Bruk dette for stillingar frå NAV eller bedrifter som har sendt deg annonsen på e-post.</p>
+          <form id="addForm">
+            <div class="row">
+              <label for="aCompany">Bedrift<input id="aCompany" type="text" required></label>
+              <label for="aLogo">Logo <small>(valfritt, maks 1 MB)</small><input id="aLogo" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml"></label>
+            </div>
+            <div class="row">
+              <label for="aTitle">Stillingstittel<input id="aTitle" type="text" required></label>
+              <label for="aType">Stillingstype<select id="aType" required><option value="">Vel type</option></select></label>
+            </div>
+            <div class="row">
+              <label for="aPlace">Stad<input id="aPlace" type="text" required></label>
+              <label for="aRegion">Fylke<select id="aRegion" required><option value="">Vel fylke</option></select></label>
+            </div>
+            <div class="row">
+              <label for="aEmp">Tilsetjing<select id="aEmp"><option value="">Vel</option></select></label>
+              <label for="aTurnus">Turnus<input id="aTurnus" type="text"></label>
+              <label for="aDeadline">Søknadsfrist<input id="aDeadline" type="date"></label>
+            </div>
+            <label for="aDesc">Om stillinga<textarea id="aDesc"></textarea></label>
+            <div class="row">
+              <label for="aUrl">Lenke til søknad<input id="aUrl" type="url" placeholder="https://"></label>
+              <label for="aMail">Søknad på e-post<input id="aMail" type="email"></label>
+            </div>
+            <div class="row">
+              <label for="aSource">Kjelde<select id="aSource"><option value="admin">Bedrifta sende han til meg</option><option value="nav">NAV (arbeidsplassen.nav.no)</option></select></label>
+              <label for="aSourceUrl">Lenke til NAV-annonsen<input id="aSourceUrl" type="url" placeholder="https://arbeidsplassen.nav.no/stillinger/stilling/…"></label>
+            </div>
+            <label class="check"><input id="aFeatured" type="checkbox"> Framheva</label>
+            <div><button class="btn" type="submit">Publiser stilling</button></div>
+            <div class="status" id="addStatus" role="status"></div>
+          </form>
+        </div>
+      </div>
+
+      <div data-pane="alerts" hidden>
+        <div class="panel">
+          <div class="section-head" style="margin:0">
+            <div><div class="eyebrow">Påmelde</div><h2>Jobbvarsel</h2></div>
+            <button class="btn ghost sm" id="csvBtn" type="button">Last ned CSV til Brevo</button>
+          </div>
+          <div id="alertList" class="table-wrap"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.js"></script>
+<script src="assets/config.js"></script>
+<script src="assets/common.js"></script>
+<script>
+(function () {
+  const { C, sb, esc, $, $$, logoHtml, fmtDate, agoText, fillSelect, setStatus, uploadLogo, nbErr, toast } = KJ;
+  fillSelect($("#aType"), C.TYPES); fillSelect($("#aRegion"), C.REGIONS); fillSelect($("#aEmp"), C.EMPLOYMENT);
+  let ALERTS = [];
+
+  $("#tabs").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-tab]"); if (!b) return;
+    $$("#tabs [data-tab]").forEach((x) => x.setAttribute("aria-selected", String(x === b)));
+    $$("[data-pane]").forEach((p) => (p.hidden = p.dataset.pane !== b.dataset.tab));
+  });
+
+  $("#loginForm").addEventListener("submit", async (e) => {
+    e.preventDefault(); const st = $("#loginStatus"); setStatus(st, "Loggar inn …");
+    const { error } = await sb.auth.signInWithPassword({ email: $("#lEmail").value.trim(), password: $("#lPass").value });
+    if (error) setStatus(st, nbErr(error), "err");
+  });
+  $("#logoutBtn").onclick = () => sb.auth.signOut();
+
+  function jobCard(j, mode) {
+    const btns = mode === "pending"
+      ? `<button class="btn ok sm" data-act="approve" data-id="${j.id}">Godkjenn</button>
+         <button class="btn sm" data-act="approveFeat" data-id="${j.id}">Godkjenn som framheva</button>
+         <button class="btn bad sm" data-act="reject" data-id="${j.id}">Avvis</button>`
+      : `<button class="btn ghost sm" data-act="toggleFeat" data-id="${j.id}" data-f="${j.featured}">${j.featured ? "Fjern framheving" : "Framhev"}</button>
+         <button class="btn ghost sm" data-act="unpublish" data-id="${j.id}">Avpubliser</button>
+         <button class="btn bad sm" data-act="delete" data-id="${j.id}">Slett</button>`;
+    return `<details class="job${j.featured ? " featured" : ""}">
+      <summary>
+        ${logoHtml(j.company_name, j.logo_path)}
+        <div><h3>${esc(j.title)}</h3><div class="co">${esc(j.company_name)}</div></div>
+        <div class="side"><div class="tags">${j.featured_requested && !j.featured ? '<span class="tag hot">Vil ha framheva</span>' : ""}${j.featured ? '<span class="tag hot">Framheva</span>' : ""}<span class="tag">${esc(j.source)}</span></div>
+          <span class="frist">${j.deadline ? "Frist " + fmtDate(j.deadline) : "Ingen frist"}</span></div>
+        <div class="meta"><span>${esc(j.place)}, ${esc(j.region)}</span><span>${esc(j.type)}</span><span>Lagt inn ${agoText(j.created_at).toLowerCase()}</span></div>
+      </summary>
+      <div class="body">
+        ${j.description ? `<p>${esc(j.description)}</p>` : '<p class="muted">Inga skildring.</p>'}
+        <p class="muted">${j.apply_url ? "Søknad: " + esc(j.apply_url) : ""} ${j.apply_email ? "E-post: " + esc(j.apply_email) : ""} ${j.source_url ? "· Kjelde: " + esc(j.source_url) : ""}</p>
+        <div class="actions">${btns}</div>
+      </div>
+    </details>`;
+  }
+
+  async function loadJobs() {
+    const { data, error } = await sb.from("jobs").select("*").in("status", ["pending", "approved"]).order("created_at", { ascending: false });
+    if (error) return toast("Fekk ikkje henta stillingar: " + nbErr(error), "err");
+    const pend = data.filter((j) => j.status === "pending"), appr = data.filter((j) => j.status === "approved");
+    $("#nPending").textContent = pend.length; $("#nApproved").textContent = appr.length;
+    $("#pendingList").innerHTML = pend.length ? `<div class="jobs">${pend.map((j) => jobCard(j, "pending")).join("")}</div>` : '<div class="empty">Ingen stillingar ventar på godkjenning.</div>';
+    $("#approvedList").innerHTML = appr.length ? `<div class="jobs">${appr.map((j) => jobCard(j, "approved")).join("")}</div>` : '<div class="empty">Ingen publiserte stillingar enno. Legg inn den første under «Legg inn stilling».</div>';
+  }
+
+  document.addEventListener("click", async (e) => {
+    const b = e.target.closest("[data-act]"); if (!b) return;
+    const id = b.dataset.id, act = b.dataset.act;
+    if (act === "delete" && b.dataset.armed !== "1") { b.dataset.armed = "1"; b.textContent = "Trykk igjen for å slette"; setTimeout(() => { b.dataset.armed = ""; b.textContent = "Slett"; }, 4000); return; }
+    let q;
+    if (act === "approve") q = sb.from("jobs").update({ status: "approved" }).eq("id", id);
+    if (act === "approveFeat") q = sb.from("jobs").update({ status: "approved", featured: true }).eq("id", id);
+    if (act === "reject") q = sb.from("jobs").update({ status: "rejected" }).eq("id", id);
+    if (act === "unpublish") q = sb.from("jobs").update({ status: "rejected" }).eq("id", id);
+    if (act === "toggleFeat") q = sb.from("jobs").update({ featured: b.dataset.f !== "true" }).eq("id", id);
+    if (act === "delete") q = sb.from("jobs").delete().eq("id", id);
+    if (act === "delAlert") q = sb.from("alerts").delete().eq("id", id);
+    if (!q) return;
+    b.disabled = true;
+    const { error } = await q;
+    if (error) { b.disabled = false; return toast("Feil: " + nbErr(error), "err"); }
+    toast({ approve: "Publisert", approveFeat: "Publisert som framheva", reject: "Avvist", unpublish: "Avpublisert", toggleFeat: "Oppdatert", delete: "Sletta", delAlert: "Fjerna" }[act]);
+    act === "delAlert" ? loadAlerts() : loadJobs();
+  });
+
+  $("#addForm").addEventListener("submit", async (e) => {
+    e.preventDefault(); const st = $("#addStatus"); setStatus(st, "Publiserer …");
+    try {
+      const file = $("#aLogo").files[0];
+      const logo_path = file ? await uploadLogo(file) : null;
+      const row = {
+        company_name: $("#aCompany").value.trim(), logo_path,
+        title: $("#aTitle").value.trim(), type: $("#aType").value, place: $("#aPlace").value.trim(), region: $("#aRegion").value,
+        employment: $("#aEmp").value || null, turnus: $("#aTurnus").value.trim() || null, deadline: $("#aDeadline").value || null,
+        description: $("#aDesc").value.trim() || null, apply_url: $("#aUrl").value.trim() || null, apply_email: $("#aMail").value.trim() || null,
+        source: $("#aSource").value, source_url: $("#aSourceUrl").value.trim() || null, featured: $("#aFeatured").checked, status: "approved"
+      };
+      const { error } = await sb.from("jobs").insert(row);
+      if (error) throw error;
+      setStatus(st, "Stillinga er publisert.", "ok"); e.target.reset(); loadJobs();
+    } catch (err) { setStatus(st, nbErr(err), "err"); }
+  });
+
+  async function loadAlerts() {
+    const { data, error } = await sb.from("alerts").select("*").order("created_at", { ascending: false });
+    if (error) return toast("Fekk ikkje henta jobbvarsel.", "err");
+    ALERTS = data; $("#nAlerts").textContent = data.length;
+    $("#alertList").innerHTML = data.length
+      ? `<table><thead><tr><th>E-post</th><th>Fylke</th><th>Type</th><th>Påmeld</th><th></th></tr></thead><tbody>${data.map((a) => `
+        <tr><td>${esc(a.email)}</td><td>${esc(a.region || "Alle")}</td><td>${esc(a.type || "Alle")}</td><td>${fmtDate(a.created_at.slice(0, 10))}</td>
+        <td><button class="btn bad sm" data-act="delAlert" data-id="${a.id}">Fjern</button></td></tr>`).join("")}</tbody></table>`
+      : '<div class="empty">Ingen har meldt seg på jobbvarsel enno.</div>';
+  }
+  $("#csvBtn").onclick = () => {
+    const rows = [["EMAIL", "FYLKE", "STILLINGSTYPE"], ...ALERTS.map((a) => [a.email, a.region || "", a.type || ""])];
+    const csv = rows.map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(";")).join("\n");
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob(["﻿" + csv], { type: "text/csv;charset=utf-8" }));
+    a.download = `kystjobb-jobbvarsel-${new Date().toISOString().slice(0, 10)}.csv`; a.click();
+  };
+
+  async function route(session) {
+    const user = session ? session.user : null;
+    $("#logoutBtn").hidden = !user;
+    ["#loginView", "#noAccess", "#adminView"].forEach((s) => ($(s).hidden = true));
+    if (!user) { $("#loginView").hidden = false; return; }
+    const { data: isAdmin } = await sb.rpc("is_admin");
+    if (!isAdmin) {
+      $("#whoami").textContent = user.email;
+      $("#adminSql").textContent = `insert into public.admins (user_id) values ('${user.id}');`;
+      $("#noAccess").hidden = false; return;
+    }
+    $("#adminView").hidden = false; loadJobs(); loadAlerts();
+  }
+  sb.auth.onAuthStateChange((_ev, session) => setTimeout(() => route(session), 0));
+})();
+</script>
+</body>
+</html>

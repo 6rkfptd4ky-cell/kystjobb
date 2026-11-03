@@ -1,0 +1,129 @@
+-- Kystjobb – databaseoppsett
+-- Lim inn heile fila i Supabase → SQL Editor → New query, og trykk Run.
+-- Kan køyrast på nytt utan å øydelegge noko.
+
+-- ---------- Admin ----------
+create table if not exists public.admins (
+  user_id uuid primary key references auth.users on delete cascade
+);
+alter table public.admins enable row level security;
+
+create or replace function public.is_admin() returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (select 1 from public.admins where user_id = auth.uid());
+$$;
+grant execute on function public.is_admin() to anon, authenticated;
+
+drop policy if exists "admin ser admin" on public.admins;
+create policy "admin ser admin" on public.admins for select using (public.is_admin());
+
+-- ---------- Bedrifter ----------
+create table if not exists public.companies (
+  id uuid primary key default gen_random_uuid(),
+  owner uuid not null unique default auth.uid() references auth.users on delete cascade,
+  name text not null,
+  website text,
+  contact_email text,
+  logo_path text,
+  created_at timestamptz not null default now()
+);
+alter table public.companies enable row level security;
+
+drop policy if exists "eigen bedrift les" on public.companies;
+create policy "eigen bedrift les" on public.companies for select
+  using (owner = auth.uid() or public.is_admin());
+drop policy if exists "eigen bedrift ny" on public.companies;
+create policy "eigen bedrift ny" on public.companies for insert to authenticated
+  with check (owner = auth.uid());
+drop policy if exists "eigen bedrift endre" on public.companies;
+create policy "eigen bedrift endre" on public.companies for update to authenticated
+  using (owner = auth.uid() or public.is_admin())
+  with check (owner = auth.uid() or public.is_admin());
+
+-- ---------- Stillingar ----------
+create table if not exists public.jobs (
+  id uuid primary key default gen_random_uuid(),
+  company_id uuid references public.companies on delete set null,
+  company_name text not null,
+  logo_path text,
+  title text not null,
+  place text not null,
+  region text not null,
+  type text not null,
+  employment text,
+  turnus text,
+  deadline date,
+  description text,
+  apply_url text,
+  apply_email text,
+  source text not null default 'bedrift',   -- 'bedrift' | 'nav' | 'admin'
+  source_url text,
+  featured boolean not null default false,
+  featured_requested boolean not null default false,
+  status text not null default 'pending' check (status in ('pending','approved','rejected')),
+  created_by uuid default auth.uid() references auth.users on delete set null,
+  created_at timestamptz not null default now()
+);
+alter table public.jobs add column if not exists featured_requested boolean not null default false;
+create index if not exists jobs_status_idx on public.jobs (status, featured desc, created_at desc);
+alter table public.jobs enable row level security;
+
+drop policy if exists "stillingar les" on public.jobs;
+create policy "stillingar les" on public.jobs for select
+  using (status = 'approved' or created_by = auth.uid() or public.is_admin());
+
+drop policy if exists "stillingar ny" on public.jobs;
+create policy "stillingar ny" on public.jobs for insert to authenticated
+  with check (
+    public.is_admin()
+    or (
+      created_by = auth.uid()
+      and status = 'pending'
+      and featured = false
+      and (company_id is null or exists (
+        select 1 from public.companies c where c.id = company_id and c.owner = auth.uid()))
+    )
+  );
+
+drop policy if exists "stillingar endre" on public.jobs;
+create policy "stillingar endre" on public.jobs for update to authenticated
+  using (public.is_admin() or created_by = auth.uid())
+  with check (public.is_admin() or (created_by = auth.uid() and status = 'pending' and featured = false));
+
+drop policy if exists "stillingar slett" on public.jobs;
+create policy "stillingar slett" on public.jobs for delete to authenticated
+  using (public.is_admin() or created_by = auth.uid());
+
+-- ---------- Jobbvarsel ----------
+create table if not exists public.alerts (
+  id uuid primary key default gen_random_uuid(),
+  email text not null,
+  region text,
+  type text,
+  created_at timestamptz not null default now()
+);
+create unique index if not exists alerts_email_uniq on public.alerts (lower(email));
+alter table public.alerts enable row level security;
+
+drop policy if exists "alle kan melde seg på" on public.alerts;
+create policy "alle kan melde seg på" on public.alerts for insert to anon, authenticated
+  with check (email ~* '^[^@\s]+@[^@\s]+\.[^@\s]+$');
+drop policy if exists "admin ser varsel" on public.alerts;
+create policy "admin ser varsel" on public.alerts for select using (public.is_admin());
+drop policy if exists "admin slettar varsel" on public.alerts;
+create policy "admin slettar varsel" on public.alerts for delete using (public.is_admin());
+
+-- ---------- Logoar ----------
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('logos', 'logos', true, 1048576, array['image/png','image/jpeg','image/webp','image/svg+xml'])
+on conflict (id) do nothing;
+
+drop policy if exists "logo last opp" on storage.objects;
+create policy "logo last opp" on storage.objects for insert to authenticated
+  with check (bucket_id = 'logos' and (storage.foldername(name))[1] = auth.uid()::text);
+drop policy if exists "logo endre" on storage.objects;
+create policy "logo endre" on storage.objects for update to authenticated
+  using (bucket_id = 'logos' and ((storage.foldername(name))[1] = auth.uid()::text or public.is_admin()));
+drop policy if exists "logo slett" on storage.objects;
+create policy "logo slett" on storage.objects for delete to authenticated
+  using (bucket_id = 'logos' and ((storage.foldername(name))[1] = auth.uid()::text or public.is_admin()));
