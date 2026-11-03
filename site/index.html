@@ -28,8 +28,9 @@
 </header>
 
 <div class="hero">
+  <div class="glow" aria-hidden="true"><span class="g1"></span><span class="g2"></span><span class="g3"></span></div>
   <div class="wrap">
-    <div class="hero-kicker">Havbruk · Fiskeri · Sjø</div>
+    <div class="hero-kicker"><span class="dot"></span>Nye stillingar i havbruk og fiskeri kvar veke</div>
     <h1>Finn jobben din <em>langs kysten</em></h1>
     <p class="lead">Ledige stillingar i havbruk og fiskeri, frå Agder til Finnmark. Samla på éin stad.</p>
     <form class="search" id="searchForm" role="search">
@@ -51,7 +52,6 @@
       <div><b id="statCos">–</b>arbeidsgivarar</div>
     </div>
   </div>
-  <svg class="tide" viewBox="0 0 1200 48" preserveAspectRatio="none" aria-hidden="true"><path fill="currentColor" d="M0 48V26c100-18 200-18 300 0s200 18 300 0 200-18 300 0 200 18 300 0v22z"/></svg>
 </div>
 
 <main>
@@ -200,8 +200,8 @@
     const box = $("#jobs");
     if (!JOBS.length) { box.innerHTML = '<div class="empty">Det ligg ingen stillingar ute akkurat no. Meld deg på jobbvarsel, så får du beskjed når nye kjem.</div>'; return; }
     if (!list.length) { box.innerHTML = '<div class="empty">Ingen stillingar passar søket. Prøv eit anna fylke eller ein annan stillingstype.</div>'; return; }
-    box.innerHTML = list.map((j) => `
-      <a class="ad${j.featured ? " featured" : ""}" href="stilling.html?id=${encodeURIComponent(j.id)}">
+    box.innerHTML = list.map((j, i) => `
+      <a class="ad reveal${j.featured ? " featured" : ""}" style="animation-delay:${Math.min(i, 12) * 40}ms" href="stilling.html?id=${encodeURIComponent(j.id)}">
         ${logoHtml(j.company_name, j.logo_path, "ad-logo")}
         <div class="ad-body">
           <div class="ad-top"><span class="ad-co">${esc(j.company_name)}</span>${j.featured ? '<span class="tag hot">Framheva</span>' : ""}</div>
