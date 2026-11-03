@@ -119,6 +119,16 @@ input[type=text], input[type=email], input[type=password], input[type=url], inpu
 .panel.dark input[type], .panel.dark select { background: rgba(255,255,255,.08); border-color: rgba(255,255,255,.2); color: var(--sea-ink); }
 .panel.dark select option { color: #0F2A33; }
 textarea { min-height: 110px; resize: vertical; }
+.pick { border: 0; padding: 0; margin: 0; display: grid; gap: 8px; min-width: 0; }
+.pick legend { font-size: .85rem; font-weight: 600; padding: 0; margin-bottom: 8px; }
+.pick legend small { display: block; font-weight: 400; opacity: .75; }
+.pick-list { display: flex; flex-wrap: wrap; gap: 6px; }
+.pick-item { display: inline-flex; position: relative; font-weight: 600; font-size: .86rem; cursor: pointer; }
+.pick-item input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.pick-item span { border: 1px solid var(--line); border-radius: 999px; padding: 6px 12px; background: var(--bg); }
+.panel.dark .pick-item span { border-color: rgba(255,255,255,.25); background: rgba(255,255,255,.06); }
+.pick-item input:checked + span, .panel.dark .pick-item input:checked + span { background: var(--salmon); border-color: var(--salmon); color: var(--salmon-ink); }
+.pick-item input:focus-visible + span { outline: 3px solid var(--salmon); outline-offset: 2px; }
 .check { display: flex; gap: 8px; align-items: center; font-weight: 500; }
 .status { font-size: .9rem; min-height: 1.4em; }
 .status.ok { color: var(--kelp); }

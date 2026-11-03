@@ -65,10 +65,14 @@
         <p>Vi sender deg nye stillingar på e-post når dei kjem inn. Maks éin e-post i veka, og du kan melde deg av når som helst.</p>
         <form id="alertForm">
           <label for="aEmail">E-post<input id="aEmail" type="email" required autocomplete="email" placeholder="namn@epost.no"></label>
-          <div class="row">
-            <label for="aRegion">Fylke<select id="aRegion"><option value="">Heile kysten</option></select></label>
-            <label for="aType">Stillingstype<select id="aType"><option value="">Alle typar</option></select></label>
-          </div>
+          <fieldset class="pick">
+            <legend>Fylke <small>Vel så mange du vil. Ingen valt = heile kysten.</small></legend>
+            <div class="pick-list" id="aRegions"></div>
+          </fieldset>
+          <fieldset class="pick">
+            <legend>Stillingstypar <small>Ingen valt = alle typar.</small></legend>
+            <div class="pick-list" id="aTypes"></div>
+          </fieldset>
           <button class="btn" type="submit">Meld meg på</button>
           <div class="status" id="alertStatus" role="status"></div>
         </form>
@@ -139,7 +143,10 @@
 <script>
 (function () {
   const { C, sb, esc, $, logoHtml, fmtDate, agoText, daysAgo, fillSelect, setStatus } = KJ;
-  fillSelect($("#region"), C.REGIONS); fillSelect($("#aRegion"), C.REGIONS); fillSelect($("#aType"), C.TYPES);
+  fillSelect($("#region"), C.REGIONS);
+  const pickBoxes = (el, items, name) => { el.innerHTML = items.map((v, i) => `<label class="pick-item"><input type="checkbox" name="${name}" value="${esc(v)}" id="${name}${i}"><span>${esc(v)}</span></label>`).join(""); };
+  pickBoxes($("#aRegions"), C.REGIONS, "ar"); pickBoxes($("#aTypes"), C.TYPES, "at");
+  const picked = (name) => [...document.querySelectorAll(`input[name="${name}"]:checked`)].map((i) => i.value);
   $("#featPrice").textContent = C.FEATURED_PRICE;
 
   const state = { q: "", region: "", type: "" };
@@ -228,7 +235,7 @@
   $("#alertForm").addEventListener("submit", async (e) => {
     e.preventDefault();
     const st = $("#alertStatus"); setStatus(st, "Lagrar …");
-    const { error } = await sb.from("alerts").insert({ email: $("#aEmail").value.trim(), region: $("#aRegion").value || null, type: $("#aType").value || null });
+    const { error } = await sb.from("alerts").insert({ email: $("#aEmail").value.trim(), regions: picked("ar"), types: picked("at") });
     if (error && error.code !== "23505") { setStatus(st, "Fekk ikkje lagra påmeldinga. Sjekk e-postadressa og prøv igjen.", "err"); return; }
     setStatus(st, error ? "Du er alt påmeld med denne e-posten." : "Du er påmeld. Nye stillingar kjem på e-post.", "ok");
     e.target.reset();

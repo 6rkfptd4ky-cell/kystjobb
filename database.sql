@@ -100,8 +100,12 @@ create table if not exists public.alerts (
   email text not null,
   region text,
   type text,
+  regions text[] not null default '{}',
+  types text[] not null default '{}',
   created_at timestamptz not null default now()
 );
+alter table public.alerts add column if not exists regions text[] not null default '{}';
+alter table public.alerts add column if not exists types text[] not null default '{}';
 create unique index if not exists alerts_email_uniq on public.alerts (lower(email));
 alter table public.alerts enable row level security;
 

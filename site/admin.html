@@ -117,6 +117,7 @@
   const { C, sb, esc, $, $$, logoHtml, fmtDate, agoText, fillSelect, setStatus, uploadLogo, nbErr, toast } = KJ;
   fillSelect($("#aType"), C.TYPES); fillSelect($("#aRegion"), C.REGIONS); fillSelect($("#aEmp"), C.EMPLOYMENT);
   let ALERTS = [];
+  const listOf = (arr, old, none = "Alle") => (arr && arr.length ? arr.join(", ") : old || none);
 
   $("#tabs").addEventListener("click", (e) => {
     const b = e.target.closest("[data-tab]"); if (!b) return;
@@ -208,12 +209,12 @@
     ALERTS = data; $("#nAlerts").textContent = data.length;
     $("#alertList").innerHTML = data.length
       ? `<table><thead><tr><th>E-post</th><th>Fylke</th><th>Type</th><th>Påmeld</th><th></th></tr></thead><tbody>${data.map((a) => `
-        <tr><td>${esc(a.email)}</td><td>${esc(a.region || "Alle")}</td><td>${esc(a.type || "Alle")}</td><td>${fmtDate(a.created_at.slice(0, 10))}</td>
+        <tr><td>${esc(a.email)}</td><td>${esc(listOf(a.regions, a.region))}</td><td>${esc(listOf(a.types, a.type))}</td><td>${fmtDate(a.created_at.slice(0, 10))}</td>
         <td><button class="btn bad sm" data-act="delAlert" data-id="${a.id}">Fjern</button></td></tr>`).join("")}</tbody></table>`
       : '<div class="empty">Ingen har meldt seg på jobbvarsel enno.</div>';
   }
   $("#csvBtn").onclick = () => {
-    const rows = [["EMAIL", "FYLKE", "STILLINGSTYPE"], ...ALERTS.map((a) => [a.email, a.region || "", a.type || ""])];
+    const rows = [["EMAIL", "FYLKE", "STILLINGSTYPE"], ...ALERTS.map((a) => [a.email, listOf(a.regions, a.region, ""), listOf(a.types, a.type, "")])];
     const csv = rows.map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(";")).join("\n");
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob(["﻿" + csv], { type: "text/csv;charset=utf-8" }));
