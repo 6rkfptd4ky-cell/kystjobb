@@ -47,7 +47,7 @@
       </div>
       <button class="btn" type="submit">Finn jobb</button>
     </form>
-    <div class="stats" aria-label="Oversikt">
+    <div class="stats" aria-label="Oversikt" data-parallax="0.04">
       <div><b id="statJobs">–</b>ledige stillingar</div>
       <div><b id="statCos">–</b>arbeidsgivarar</div>
     </div>
@@ -57,7 +57,8 @@
 <main>
   <section id="stillingar">
     <div class="wrap">
-      <div class="section-head">
+      <div class="section-line" data-reveal></div>
+      <div class="section-head" data-reveal>
         <div><div class="eyebrow">Ledige stillingar</div><h2>Finn neste tur</h2></div>
         <span class="count" id="count" aria-live="polite"></span>
       </div>
@@ -69,7 +70,7 @@
 
   <section style="padding-top:8px">
     <div class="wrap split">
-      <div class="panel dark" id="varsel">
+      <div class="panel dark" id="varsel" data-reveal>
         <div><div class="eyebrow" style="color:inherit;opacity:.7">Gratis</div><h2>Få jobbvarsel</h2></div>
         <p>Vi sender deg nye stillingar på e-post når dei kjem inn. Maks éin e-post i veka, og du kan melde deg av når som helst.</p>
         <form id="alertForm">
@@ -90,7 +91,7 @@
           <div class="status" id="alertStatus" role="status"></div>
         </form>
       </div>
-      <div class="panel" id="bedrift">
+      <div class="panel" id="bedrift" data-reveal style="--d:120ms">
         <div><div class="eyebrow">For bedrifter</div><h2>Legg ut ei stilling</h2></div>
         <p>Nå folk som berre ser etter jobb i havbruk og fiskeri. Lag ein bedriftskonto, last opp logoen og legg ut stillinga på nokre minutt. Dei første bedriftene legg ut gratis.</p>
         <div class="plans">
@@ -105,7 +106,7 @@
 
 <footer id="kontakt">
   <div class="wrap">
-    <div class="foot-grid">
+    <div class="foot-grid" data-reveal>
       <div>
         <a class="logo" href="index.html" style="color:inherit">
           <svg class="logo-mark" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10" fill="#10273A"/><path d="M11 10v20M11 21l9-11M14 18l7 12" fill="none" stroke="#F2F5F7" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M29 10v13.5a5.5 5.5 0 0 1-9.6 3.7" fill="none" stroke="#E0A243" stroke-width="3.2" stroke-linecap="round"/><path d="M6 34.5c3-2 6-2 9 0s6 2 9 0 6-2 10 0" fill="none" stroke="#E0A243" stroke-width="1.8" stroke-linecap="round" opacity=".85"/></svg>
@@ -201,7 +202,7 @@
     if (!JOBS.length) { box.innerHTML = '<div class="empty">Det ligg ingen stillingar ute akkurat no. Meld deg på jobbvarsel, så får du beskjed når nye kjem.</div>'; return; }
     if (!list.length) { box.innerHTML = '<div class="empty">Ingen stillingar passar søket. Prøv eit anna fylke eller ein annan stillingstype.</div>'; return; }
     box.innerHTML = list.map((j, i) => `
-      <a class="ad reveal${j.featured ? " featured" : ""}" style="animation-delay:${Math.min(i, 12) * 40}ms" href="stilling.html?id=${encodeURIComponent(j.id)}">
+      <a class="ad${j.featured ? " featured" : ""}" data-reveal style="--d:${(i % 3) * 90}ms" href="stilling.html?id=${encodeURIComponent(j.id)}">
         ${logoHtml(j.company_name, j.logo_path, "ad-logo")}
         <div class="ad-body">
           <div class="ad-top"><span class="ad-co">${esc(j.company_name)}</span>${j.featured ? '<span class="tag hot">Framheva</span>' : ""}</div>
@@ -213,6 +214,7 @@
           </div>
         </div>
       </a>`).join("");
+    KJ.observe(box);
   }
 
   async function load() {

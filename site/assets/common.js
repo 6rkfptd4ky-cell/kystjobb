@@ -61,10 +61,41 @@
     return m;
   }
 
+  // Rørsle ved scrolling: element glir inn, glød i toppen beveger seg, menyen blir tydelegare.
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const io = !reduce && "IntersectionObserver" in window ? new IntersectionObserver((entries) => {
+    entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } });
+  }, { rootMargin: "0px 0px -8% 0px", threshold: 0.08 }) : null;
+  function observe(root = document) {
+    if (!io) return;
+    root.querySelectorAll("[data-reveal]:not(.in)").forEach((el) => { el.classList.add("will-reveal"); io.observe(el); });
+  }
+  let ticking = false;
+  function onScroll() {
+    if (ticking) return; ticking = true;
+    requestAnimationFrame(() => {
+      const y = window.scrollY;
+      document.documentElement.classList.toggle("scrolled", y > 8);
+      if (!reduce) {
+        const glow = document.querySelector(".glow");
+        if (glow) glow.style.transform = `translate3d(0, ${y * 0.35}px, 0)`;
+        const hw = document.querySelector(".hero .wrap");
+        if (hw && y < 900) { hw.style.transform = `translate3d(0, ${y * 0.18}px, 0)`; hw.style.opacity = String(Math.max(0, 1 - y / 650)); }
+        document.querySelectorAll("[data-parallax]").forEach((el) => {
+          const r = el.getBoundingClientRect(), mid = r.top + r.height / 2 - innerHeight / 2;
+          el.style.transform = `translate3d(0, ${(-mid * Number(el.dataset.parallax)).toFixed(1)}px, 0)`;
+        });
+      }
+      ticking = false;
+    });
+  }
+  window.addEventListener("scroll", onScroll, { passive: true });
+
   document.addEventListener("DOMContentLoaded", () => {
+    observe(); onScroll();
     $$(".js-contact-email").forEach((el) => (el.textContent = C.CONTACT_EMAIL));
     $$(".js-year").forEach((el) => (el.textContent = new Date().getFullYear()));
   });
 
-  window.KJ = { C, sb, esc, $, $$, logoUrl, logoHtml, fmtDate, agoText, daysAgo, fillSelect, toast, setStatus, uploadLogo, nbErr };
+  window.KJ = { observe, C, sb, esc, $, $$, logoUrl, logoHtml, fmtDate, agoText, daysAgo, fillSelect, toast, setStatus, uploadLogo, nbErr };
 })();
