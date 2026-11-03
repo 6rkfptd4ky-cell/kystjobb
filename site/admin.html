@@ -132,6 +132,18 @@
   });
   $("#logoutBtn").onclick = () => sb.auth.signOut();
 
+  function companyCheck(j) {
+    const c = j.companies;
+    if (!c) return '<p class="tag pending" style="justify-self:start">Lagt inn av admin</p>';
+    const org = c.org_number;
+    return `<div class="panel" style="padding:14px;gap:6px;background:var(--surface-2)">
+      <b>Sjekk bedrifta før du godkjenner</b>
+      <span>${esc(c.name)} · ${org ? `org.nr. ${esc(org)} · <a href="https://virksomhet.brreg.no/nb/oppslag/enheter/${encodeURIComponent(org)}" target="_blank" rel="noopener">Sjå i Brønnøysund</a>` : '<span class="status err">Manglar org.nr.</span>'}</span>
+      <span class="muted">Konto-e-post: ${esc(c.contact_email || "–")}${c.website ? ` · <a href="${esc(c.website)}" target="_blank" rel="noopener">nettside</a>` : ""}</span>
+      <span class="muted" style="font-size:.85rem">Stemmer e-postdomenet med bedrifta? Finst org.nr. og er det same namn? Er du i tvil, ring eller send e-post før du godkjenner.</span>
+    </div>`;
+  }
+
   function jobCard(j, mode) {
     const btns = mode === "pending"
       ? `<button class="btn ok sm" data-act="approve" data-id="${j.id}">Godkjenn</button>
@@ -149,6 +161,7 @@
         <div class="meta"><span>${esc(j.place)}, ${esc(j.region)}</span><span>${esc(j.type)}</span><span>Lagt inn ${agoText(j.created_at).toLowerCase()}</span></div>
       </summary>
       <div class="body">
+        ${mode === "pending" ? companyCheck(j) : ""}
         ${j.description ? `<p>${esc(j.description)}</p>` : '<p class="muted">Inga skildring.</p>'}
         <p class="muted">${j.apply_url ? "Søknad: " + esc(j.apply_url) : ""} ${j.apply_email ? "E-post: " + esc(j.apply_email) : ""} ${j.source_url ? "· Kjelde: " + esc(j.source_url) : ""}</p>
         <div class="actions">${btns}</div>
@@ -157,7 +170,7 @@
   }
 
   async function loadJobs() {
-    const { data, error } = await sb.from("jobs").select("*").in("status", ["pending", "approved"]).order("created_at", { ascending: false });
+    const { data, error } = await sb.from("jobs").select("*, companies(name, org_number, contact_email, website)").in("status", ["pending", "approved"]).order("created_at", { ascending: false });
     if (error) return toast("Fekk ikkje henta stillingar: " + nbErr(error), "err");
     const pend = data.filter((j) => j.status === "pending"), appr = data.filter((j) => j.status === "approved");
     $("#nPending").textContent = pend.length; $("#nApproved").textContent = appr.length;

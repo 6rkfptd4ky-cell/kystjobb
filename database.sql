@@ -144,3 +144,25 @@ end $$;
 drop trigger if exists company_sync on public.companies;
 create trigger company_sync after update of logo_path, name on public.companies
   for each row execute function public.sync_company_to_jobs();
+
+-- ---------- Vern mot falske annonsar ----------
+alter table public.companies add column if not exists org_number text;
+-- Ein konto kan ha maks 5 stillingar som ventar på godkjenning om gongen.
+create or replace function public.pending_count() returns int
+language sql stable security definer set search_path = public as $$
+  select count(*)::int from public.jobs where created_by = auth.uid() and status = 'pending';
+$$;
+grant execute on function public.pending_count() to authenticated;
+drop policy if exists "stillingar ny" on public.jobs;
+create policy "stillingar ny" on public.jobs for insert to authenticated
+  with check (
+    public.is_admin()
+    or (
+      created_by = auth.uid()
+      and status = 'pending'
+      and featured = false
+      and public.pending_count() < 5
+      and (company_id is null or exists (
+        select 1 from public.companies c where c.id = company_id and c.owner = auth.uid()))
+    )
+  );

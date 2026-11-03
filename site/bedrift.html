@@ -49,6 +49,7 @@
           </form>
           <form id="signupForm" hidden>
             <label for="sCompany">Bedriftsnamn<input id="sCompany" type="text" required autocomplete="organization" placeholder="Til dømes Fjordlaks AS"></label>
+            <label for="sOrg">Organisasjonsnummer <small>(9 siffer, blir sjekka mot Brønnøysundregistera)</small><input id="sOrg" type="text" required inputmode="numeric" pattern="[0-9 ]{9,11}" placeholder="123 456 789"></label>
             <label for="sEmail">E-post<input id="sEmail" type="email" required autocomplete="email"></label>
             <label for="sPass">Passord <small>(minst 8 teikn)</small><input id="sPass" type="password" required minlength="8" autocomplete="new-password"></label>
             <button class="btn" type="submit">Lag bedriftskonto</button>
@@ -74,6 +75,7 @@
           </div>
           <div class="row">
             <label for="pContact">Kontakt-e-post<input id="pContact" type="email"></label>
+            <label for="pOrg">Organisasjonsnummer<input id="pOrg" type="text" inputmode="numeric" placeholder="123 456 789"></label>
             <label for="pLogo">Logo <small>(PNG, JPG, WEBP eller SVG, maks 1 MB)</small><input id="pLogo" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml"></label>
           </div>
           <div><button class="btn ghost" type="submit">Lagre profil</button></div>
@@ -151,10 +153,12 @@
   });
 
   $("#signupForm").addEventListener("submit", async (e) => {
-    e.preventDefault(); const st = $("#signupStatus"); setStatus(st, "Lagar konto …");
+    e.preventDefault(); const st = $("#signupStatus");
+    if ($("#sOrg").value.replace(/\D/g, "").length !== 9) return setStatus(st, "Organisasjonsnummeret må vere 9 siffer.", "err");
+    setStatus(st, "Lagar konto …");
     const { data, error } = await sb.auth.signUp({
       email: $("#sEmail").value.trim(), password: $("#sPass").value,
-      options: { data: { company_name: $("#sCompany").value.trim() }, emailRedirectTo: location.origin + "/bedrift.html" }
+      options: { data: { company_name: $("#sCompany").value.trim(), org_number: $("#sOrg").value.replace(/\D/g, "") }, emailRedirectTo: location.origin + "/bedrift.html" }
     });
     if (error) return setStatus(st, nbErr(error), "err");
     if (!data.session) setStatus(st, "Kontoen er laga. Sjekk e-posten din og trykk på lenka for å stadfeste, så kan du logge inn.", "ok");
@@ -167,7 +171,7 @@
     if (error) throw error;
     if (data) return data;
     const name = (user.user_metadata && user.user_metadata.company_name) || user.email.split("@")[1] || "Ny bedrift";
-    const ins = await sb.from("companies").insert({ owner: user.id, name, contact_email: user.email }).select().single();
+    const ins = await sb.from("companies").insert({ owner: user.id, name, contact_email: user.email, org_number: (user.user_metadata && user.user_metadata.org_number) || null }).select().single();
     if (ins.error) throw ins.error;
     return ins.data;
   }
@@ -175,14 +179,14 @@
   function paintProfile() {
     $("#profileName").textContent = company.name;
     $("#profileLogo").innerHTML = logoHtml(company.name, company.logo_path, "mark lg");
-    $("#pName").value = company.name || ""; $("#pWeb").value = company.website || ""; $("#pContact").value = company.contact_email || "";
+    $("#pName").value = company.name || ""; $("#pWeb").value = company.website || ""; $("#pContact").value = company.contact_email || ""; $("#pOrg").value = company.org_number || "";
   }
 
   $("#profileForm").addEventListener("submit", async (e) => {
     e.preventDefault(); const st = $("#profileStatus"); setStatus(st, "Lagrar …");
     try {
       const file = $("#pLogo").files[0];
-      const patch = { name: $("#pName").value.trim(), website: $("#pWeb").value.trim() || null, contact_email: $("#pContact").value.trim() || null };
+      const patch = { name: $("#pName").value.trim(), website: $("#pWeb").value.trim() || null, contact_email: $("#pContact").value.trim() || null, org_number: $("#pOrg").value.replace(/\D/g, "") || null };
       if (file) patch.logo_path = await uploadLogo(file);
       const { data, error } = await sb.from("companies").update(patch).eq("id", company.id).select().single();
       if (error) throw error;
@@ -205,7 +209,7 @@
       source: "bedrift", created_by: user.id
     };
     const { error } = await sb.from("jobs").insert(row);
-    if (error) return setStatus(st, "Fekk ikkje sendt stillinga: " + nbErr(error), "err");
+    if (error) return setStatus(st, /row-level security/i.test(error.message) ? "Du har allereie 5 stillingar som ventar på godkjenning. Vent til dei er sjekka før du legg ut fleire." : "Fekk ikkje sendt stillinga: " + nbErr(error), "err");
     setStatus(st, "Takk! Stillinga er sendt inn og blir publisert etter ein rask sjekk.", "ok");
     e.target.reset(); loadMyJobs();
   });
