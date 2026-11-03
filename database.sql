@@ -131,3 +131,16 @@ create policy "logo endre" on storage.objects for update to authenticated
 drop policy if exists "logo slett" on storage.objects;
 create policy "logo slett" on storage.objects for delete to authenticated
   using (bucket_id = 'logos' and ((storage.foldername(name))[1] = auth.uid()::text or public.is_admin()));
+
+-- ---------- Logo og namn følgjer bedrifta ----------
+-- Når ei bedrift endrar logo eller namn, blir alle stillingane deira oppdaterte.
+create or replace function public.sync_company_to_jobs() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  update public.jobs set logo_path = new.logo_path, company_name = new.name
+  where company_id = new.id;
+  return new;
+end $$;
+drop trigger if exists company_sync on public.companies;
+create trigger company_sync after update of logo_path, name on public.companies
+  for each row execute function public.sync_company_to_jobs();
