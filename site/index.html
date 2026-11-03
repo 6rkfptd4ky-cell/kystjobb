@@ -52,7 +52,8 @@
         <span class="count" id="count" aria-live="polite"></span>
       </div>
       <div class="chips" id="chips" role="group" aria-label="Stillingstype"></div>
-      <div class="jobs" id="jobs">
+      <div class="jobs-head" aria-hidden="true"><span></span><span>Stilling</span><span>Stad</span><span>Type</span><span>Frist</span><span></span></div>
+      <div class="jobs list" id="jobs">
         <div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div>
       </div>
     </div>
@@ -65,14 +66,18 @@
         <p>Vi sender deg nye stillingar på e-post når dei kjem inn. Maks éin e-post i veka, og du kan melde deg av når som helst.</p>
         <form id="alertForm">
           <label for="aEmail">E-post<input id="aEmail" type="email" required autocomplete="email" placeholder="namn@epost.no"></label>
-          <fieldset class="pick">
-            <legend>Fylke <small>Vel så mange du vil. Ingen valt = heile kysten.</small></legend>
-            <div class="pick-list" id="aRegions"></div>
-          </fieldset>
-          <fieldset class="pick">
-            <legend>Stillingstypar <small>Ingen valt = alle typar.</small></legend>
-            <div class="pick-list" id="aTypes"></div>
-          </fieldset>
+          <div class="row">
+            <div class="multi" data-all="Heile kysten" data-name="ar">
+              <span class="multi-label" id="mrLbl">Fylke</span>
+              <button type="button" class="multi-btn" aria-expanded="false" aria-labelledby="mrLbl mrVal"><span class="multi-val" id="mrVal">Heile kysten</span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 8 5 5 5-5" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
+              <div class="multi-panel" hidden><div class="multi-opts" id="aRegions"></div><div class="multi-foot"><button type="button" class="multi-clear">Nullstill</button><button type="button" class="btn sm multi-done">Ferdig</button></div></div>
+            </div>
+            <div class="multi" data-all="Alle stillingstypar" data-name="at">
+              <span class="multi-label" id="mtLbl">Stillingstypar</span>
+              <button type="button" class="multi-btn" aria-expanded="false" aria-labelledby="mtLbl mtVal"><span class="multi-val" id="mtVal">Alle stillingstypar</span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 8 5 5 5-5" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
+              <div class="multi-panel" hidden><div class="multi-opts" id="aTypes"></div><div class="multi-foot"><button type="button" class="multi-clear">Nullstill</button><button type="button" class="btn sm multi-done">Ferdig</button></div></div>
+            </div>
+          </div>
           <button class="btn" type="submit">Meld meg på</button>
           <div class="status" id="alertStatus" role="status"></div>
         </form>
@@ -144,9 +149,26 @@
 (function () {
   const { C, sb, esc, $, logoHtml, fmtDate, agoText, daysAgo, fillSelect, setStatus } = KJ;
   fillSelect($("#region"), C.REGIONS);
-  const pickBoxes = (el, items, name) => { el.innerHTML = items.map((v, i) => `<label class="pick-item"><input type="checkbox" name="${name}" value="${esc(v)}" id="${name}${i}"><span>${esc(v)}</span></label>`).join(""); };
+  const pickBoxes = (el, items, name) => { el.innerHTML = items.map((v, i) => `<label class="multi-opt" for="${name}${i}"><input type="checkbox" name="${name}" value="${esc(v)}" id="${name}${i}"><span>${esc(v)}</span></label>`).join(""); };
   pickBoxes($("#aRegions"), C.REGIONS, "ar"); pickBoxes($("#aTypes"), C.TYPES, "at");
   const picked = (name) => [...document.querySelectorAll(`input[name="${name}"]:checked`)].map((i) => i.value);
+  // Nedtrekksboks med avkryssing
+  const multis = [...document.querySelectorAll(".multi")];
+  const closeAll = (except) => multis.forEach((m) => { if (m !== except) { m.querySelector(".multi-panel").hidden = true; m.querySelector(".multi-btn").setAttribute("aria-expanded", "false"); } });
+  const updateLabel = (m) => {
+    const v = picked(m.dataset.name), out = m.querySelector(".multi-val");
+    out.textContent = !v.length ? m.dataset.all : v.length <= 2 ? v.join(", ") : `${v[0]} + ${v.length - 1} til`;
+    m.classList.toggle("has-val", v.length > 0);
+  };
+  multis.forEach((m) => {
+    const btn = m.querySelector(".multi-btn"), panel = m.querySelector(".multi-panel");
+    btn.addEventListener("click", () => { const open = panel.hidden; closeAll(m); panel.hidden = !open; btn.setAttribute("aria-expanded", String(open)); });
+    m.querySelector(".multi-done").addEventListener("click", () => { panel.hidden = true; btn.setAttribute("aria-expanded", "false"); btn.focus(); });
+    m.querySelector(".multi-clear").addEventListener("click", () => { panel.querySelectorAll("input").forEach((i) => (i.checked = false)); updateLabel(m); });
+    panel.addEventListener("change", () => updateLabel(m));
+  });
+  document.addEventListener("click", (e) => { if (!e.target.closest(".multi")) closeAll(); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeAll(); });
   $("#featPrice").textContent = C.FEATURED_PRICE;
 
   const state = { q: "", region: "", type: "" };
@@ -187,26 +209,20 @@
       <details class="job${j.featured ? " featured" : ""}">
         <summary>
           ${logoHtml(j.company_name, j.logo_path)}
-          <div><h3>${esc(j.title)}</h3><div class="co">${esc(j.company_name)}</div></div>
-          <div class="side">
-            <div class="tags">${j.featured ? '<span class="tag hot">Framheva</span>' : ""}${daysAgo(j.created_at) <= 3 ? '<span class="tag new">Ny</span>' : ""}${j.employment ? `<span class="tag">${esc(j.employment)}</span>` : ""}</div>
-            ${j.deadline ? `<span class="frist">Frist ${fmtDate(j.deadline)}</span>` : '<span class="frist">Snarast</span>'}
+          <div class="j-main">
+            <h3>${esc(j.title)}${j.featured ? ' <span class="tag hot">Framheva</span>' : ""}${daysAgo(j.created_at) <= 3 ? ' <span class="tag new">Ny</span>' : ""}</h3>
+            <div class="co">${esc(j.company_name)}</div>
           </div>
-          <div class="meta">
-            <span>${esc(j.place)}, ${esc(j.region)}</span>
-            <span>${esc(j.type)}</span>
-            ${j.turnus ? `<span>Turnus ${esc(j.turnus)}</span>` : ""}
-            <span>Lagt ut ${agoText(j.created_at).toLowerCase()}</span>
+          <div class="j-info">
+            <div class="j-col"><small>Stad</small><span>${esc(j.place)}</span><span class="muted">${esc(j.region)}</span></div>
+            <div class="j-col"><small>Type</small><span>${esc(j.type)}</span>${j.employment || j.turnus ? `<span class="muted">${esc([j.employment, j.turnus].filter(Boolean).join(" · "))}</span>` : ""}</div>
+            <div class="j-col j-frist"><small>Frist</small><span>${j.deadline ? fmtDate(j.deadline) : "Snarast"}</span></div>
           </div>
+          <svg class="chev" viewBox="0 0 20 20" aria-hidden="true"><path d="m5 8 5 5 5-5" fill="none" stroke="currentColor" stroke-width="2"/></svg>
         </summary>
         <div class="body">
           ${j.description ? `<p>${esc(j.description)}</p>` : ""}
-          <div class="facts">
-            <div><small>Stillingstype</small>${esc(j.type)}</div>
-            ${j.turnus ? `<div><small>Turnus</small>${esc(j.turnus)}</div>` : ""}
-            ${j.employment ? `<div><small>Tilsetjing</small>${esc(j.employment)}</div>` : ""}
-            <div><small>Søknadsfrist</small>${j.deadline ? fmtDate(j.deadline) : "Snarast"}</div>
-          </div>
+          <p class="muted" style="font-size:.88rem">Lagt ut ${agoText(j.created_at).toLowerCase()}</p>
           ${applyHtml(j)}
         </div>
       </details>`).join("");
@@ -238,7 +254,7 @@
     const { error } = await sb.from("alerts").insert({ email: $("#aEmail").value.trim(), regions: picked("ar"), types: picked("at") });
     if (error && error.code !== "23505") { setStatus(st, "Fekk ikkje lagra påmeldinga. Sjekk e-postadressa og prøv igjen.", "err"); return; }
     setStatus(st, error ? "Du er alt påmeld med denne e-posten." : "Du er påmeld. Nye stillingar kjem på e-post.", "ok");
-    e.target.reset();
+    e.target.reset(); multis.forEach(updateLabel);
   });
 
   load();
