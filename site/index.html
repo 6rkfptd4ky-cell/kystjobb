@@ -33,7 +33,16 @@
     <p class="lead">Driftsoperatør, røktar, brønnbåt, slakteri, fôrbåt og mannskap. Vi samlar stillingane frå heile kysten, så du slepp å leite gjennom alt anna.</p>
     <form class="search" id="searchForm" role="search">
       <input id="q" type="text" placeholder="Stilling, bedrift eller stad" aria-label="Søk i stillingar">
-      <select id="region" aria-label="Fylke"><option value="">Heile kysten</option></select>
+      <div class="multi" data-all="Heile kysten" data-name="fr">
+        <span class="multi-label sr" id="frLbl">Fylke</span>
+        <button type="button" class="multi-btn" aria-expanded="false" aria-labelledby="frLbl frVal"><span class="multi-val" id="frVal">Heile kysten</span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 8 5 5 5-5" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
+        <div class="multi-panel" hidden><div class="multi-opts" id="fRegions"></div><div class="multi-foot"><button type="button" class="multi-clear">Nullstill</button><button type="button" class="btn sm multi-done">Ferdig</button></div></div>
+      </div>
+      <div class="multi" data-all="Alle typar" data-name="ft">
+        <span class="multi-label sr" id="ftLbl">Stillingstype</span>
+        <button type="button" class="multi-btn" aria-expanded="false" aria-labelledby="ftLbl ftVal"><span class="multi-val" id="ftVal">Alle typar</span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 8 5 5 5-5" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
+        <div class="multi-panel" hidden><div class="multi-opts" id="fTypes"></div><div class="multi-foot"><button type="button" class="multi-clear">Nullstill</button><button type="button" class="btn sm multi-done">Ferdig</button></div></div>
+      </div>
       <button class="btn" type="submit">Finn jobb</button>
     </form>
     <div class="stats" aria-label="Oversikt">
@@ -51,7 +60,6 @@
         <div><div class="eyebrow">Ledige stillingar</div><h2>Finn neste tur</h2></div>
         <span class="count" id="count" aria-live="polite"></span>
       </div>
-      <div class="chips" id="chips" role="group" aria-label="Stillingstype"></div>
       <div class="jobs-head" aria-hidden="true"><span></span><span>Stilling</span><span>Stad</span><span>Type</span><span>Frist</span><span></span></div>
       <div class="jobs list" id="jobs">
         <div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div>
@@ -148,9 +156,9 @@
 <script>
 (function () {
   const { C, sb, esc, $, logoHtml, fmtDate, agoText, daysAgo, fillSelect, setStatus } = KJ;
-  fillSelect($("#region"), C.REGIONS);
   const pickBoxes = (el, items, name) => { el.innerHTML = items.map((v, i) => `<label class="multi-opt" for="${name}${i}"><input type="checkbox" name="${name}" value="${esc(v)}" id="${name}${i}"><span>${esc(v)}</span></label>`).join(""); };
   pickBoxes($("#aRegions"), C.REGIONS, "ar"); pickBoxes($("#aTypes"), C.TYPES, "at");
+  pickBoxes($("#fRegions"), C.REGIONS, "fr"); pickBoxes($("#fTypes"), C.TYPES, "ft");
   const picked = (name) => [...document.querySelectorAll(`input[name="${name}"]:checked`)].map((i) => i.value);
   // Nedtrekksboks med avkryssing
   const multis = [...document.querySelectorAll(".multi")];
@@ -171,21 +179,8 @@
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeAll(); });
   $("#featPrice").textContent = C.FEATURED_PRICE;
 
-  const state = { q: "", region: "", type: "" };
+  const state = { q: "", regions: [], types: [] };
   let JOBS = [];
-
-  const chips = $("#chips");
-  ["Alle", ...C.TYPES].forEach((t) => {
-    const b = document.createElement("button");
-    b.type = "button"; b.className = "chip"; b.textContent = t;
-    b.setAttribute("aria-pressed", t === "Alle" ? "true" : "false");
-    b.addEventListener("click", () => {
-      state.type = t === "Alle" ? "" : t;
-      chips.querySelectorAll(".chip").forEach((c) => c.setAttribute("aria-pressed", c === b ? "true" : "false"));
-      render();
-    });
-    chips.appendChild(b);
-  });
 
   function applyHtml(j) {
     const parts = [];
@@ -198,8 +193,8 @@
   function render() {
     const q = state.q.trim().toLowerCase();
     const list = JOBS.filter((j) =>
-      (!state.region || j.region === state.region) &&
-      (!state.type || j.type === state.type) &&
+      (!state.regions.length || state.regions.includes(j.region)) &&
+      (!state.types.length || state.types.includes(j.type)) &&
       (!q || [j.title, j.company_name, j.place, j.region, j.type, j.turnus, j.employment].join(" ").toLowerCase().includes(q)));
     $("#count").textContent = list.length + (list.length === 1 ? " stilling" : " stillingar");
     const box = $("#jobs");
@@ -210,19 +205,19 @@
         <summary>
           ${logoHtml(j.company_name, j.logo_path)}
           <div class="j-main">
-            <h3>${esc(j.title)}${j.featured ? ' <span class="tag hot">Framheva</span>' : ""}${daysAgo(j.created_at) <= 3 ? ' <span class="tag new">Ny</span>' : ""}</h3>
+            <h3>${esc(j.title)}${j.featured ? ' <span class="tag hot">Framheva</span>' : ""}</h3>
             <div class="co">${esc(j.company_name)}</div>
           </div>
           <div class="j-info">
-            <div class="j-col"><small>Stad</small><span>${esc(j.place)}</span><span class="muted">${esc(j.region)}</span></div>
-            <div class="j-col"><small>Type</small><span>${esc(j.type)}</span>${j.employment || j.turnus ? `<span class="muted">${esc([j.employment, j.turnus].filter(Boolean).join(" · "))}</span>` : ""}</div>
+            <div class="j-col"><small>Stad</small><span>${esc(j.place)}<span class="muted">, ${esc(j.region)}</span></span></div>
+            <div class="j-col"><small>Type</small><span>${esc(j.type)}</span></div>
             <div class="j-col j-frist"><small>Frist</small><span>${j.deadline ? fmtDate(j.deadline) : "Snarast"}</span></div>
           </div>
           <svg class="chev" viewBox="0 0 20 20" aria-hidden="true"><path d="m5 8 5 5 5-5" fill="none" stroke="currentColor" stroke-width="2"/></svg>
         </summary>
         <div class="body">
           ${j.description ? `<p>${esc(j.description)}</p>` : ""}
-          <p class="muted" style="font-size:.88rem">Lagt ut ${agoText(j.created_at).toLowerCase()}</p>
+          <p class="muted" style="font-size:.88rem">${esc([j.employment, j.turnus ? "Turnus " + j.turnus : "", "Lagt ut " + agoText(j.created_at).toLowerCase()].filter(Boolean).join(" · "))}</p>
           ${applyHtml(j)}
         </div>
       </details>`).join("");
@@ -244,9 +239,11 @@
     render();
   }
 
-  $("#searchForm").addEventListener("submit", (e) => { e.preventDefault(); state.q = $("#q").value; state.region = $("#region").value; render(); document.getElementById("stillingar").scrollIntoView(); });
+  $("#searchForm").addEventListener("submit", (e) => { e.preventDefault(); state.q = $("#q").value; syncFilters(); closeAll(); render(); document.getElementById("stillingar").scrollIntoView(); });
   $("#q").addEventListener("input", (e) => { state.q = e.target.value; render(); });
-  $("#region").addEventListener("change", (e) => { state.region = e.target.value; render(); });
+  function syncFilters() { state.regions = picked("fr"); state.types = picked("ft"); }
+  ["#fRegions", "#fTypes"].forEach((id) => $(id).addEventListener("change", () => { syncFilters(); render(); }));
+  document.querySelectorAll('.search .multi-clear').forEach((b) => b.addEventListener("click", () => { syncFilters(); render(); }));
 
   $("#alertForm").addEventListener("submit", async (e) => {
     e.preventDefault();
