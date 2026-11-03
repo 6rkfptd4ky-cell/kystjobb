@@ -260,3 +260,38 @@ footer .status.err { color: #FFB4A3; }
   .jobs.list .job { box-shadow: none; border-color: var(--line); }
   .jobs.list .job.featured { border-color: var(--salmon); }
 }
+
+/* Annonsekort (som FINN): kvar annonse er eit eige kort med eiga side */
+.ads { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 16px; }
+.ad { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 16px; align-items: start; padding: 20px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; text-decoration: none; color: inherit; transition: border-color .15s, box-shadow .15s, transform .15s; }
+.ad:hover { border-color: var(--muted); box-shadow: 0 6px 20px rgba(15,32,44,.08); transform: translateY(-1px); }
+.ad:focus-visible { outline: 3px solid var(--salmon); outline-offset: 2px; }
+.ad.featured { border-color: var(--salmon); }
+.ad-logo { width: 64px; height: 64px; border-radius: 10px; display: grid; place-items: center; overflow: hidden; background: var(--chip); color: var(--ink); font-family: var(--font-display); font-weight: 800; font-size: 1.1rem; }
+.ad-logo.has-img { background: #fff; border: 1px solid var(--line); padding: 6px; }
+.ad-logo.has-img img { width: 100%; height: 100%; object-fit: contain; }
+.ad-logo[style] { background: var(--chip) !important; }
+.ad-body { display: grid; gap: 4px; min-width: 0; }
+.ad-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.ad-co { font-size: .86rem; color: var(--muted); font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ad-title { font-family: var(--font-body); font-size: 1.05rem; font-weight: 700; line-height: 1.3; letter-spacing: 0; }
+.ad:hover .ad-title { text-decoration: underline; text-underline-offset: 3px; }
+.ad-meta { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: .85rem; color: var(--muted); margin-top: 6px; }
+.ad-meta span { white-space: nowrap; }
+@media (prefers-reduced-motion: reduce) { .ad { transition: none; } .ad:hover { transform: none; } }
+
+/* Eiga annonseside */
+.back { display: inline-flex; align-items: center; gap: 6px; text-decoration: none; color: var(--muted); font-weight: 600; font-size: .9rem; }
+.back:hover { color: var(--ink); }
+.adpage { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 24px; align-items: start; }
+.adpage-main { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 28px; display: grid; gap: 18px; min-width: 0; }
+.adpage-head { display: flex; gap: 16px; align-items: center; }
+.adpage-head .ad-logo { width: 80px; height: 80px; flex: none; }
+.adpage h1 { font-family: var(--font-body); font-size: clamp(1.4rem, 3vw, 1.9rem); font-weight: 750; letter-spacing: -.01em; line-height: 1.2; }
+.adpage-desc { white-space: pre-line; max-width: 68ch; }
+.adpage-side { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 22px; display: grid; gap: 14px; position: sticky; top: 76px; }
+.adpage-side dl { margin: 0; display: grid; gap: 10px; }
+.adpage-side dt { font-family: var(--font-mono); font-size: .7rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+.adpage-side dd { margin: 0; font-weight: 600; }
+.adpage-side .btn { width: 100%; }
+@media (max-width: 820px) { .adpage { grid-template-columns: 1fr; } .adpage-side { position: static; } .adpage-main { padding: 20px; } }

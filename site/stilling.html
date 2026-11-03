@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="nn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Stilling – Kystjobb</title>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..900&family=Figtree:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+<header class="bar">
+  <div class="wrap">
+    <a class="logo" href="index.html" aria-label="Kystjobb, framside">
+      <svg class="logo-mark" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10" fill="#10273A"/><path d="M11 10v20M11 21l9-11M14 18l7 12" fill="none" stroke="#F2F5F7" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M29 10v13.5a5.5 5.5 0 0 1-9.6 3.7" fill="none" stroke="#E0A243" stroke-width="3.2" stroke-linecap="round"/><path d="M6 34.5c3-2 6-2 9 0s6 2 9 0 6-2 10 0" fill="none" stroke="#E0A243" stroke-width="1.8" stroke-linecap="round" opacity=".85"/></svg>
+      <span class="logo-word">Kystjobb</span>
+    </a>
+    <nav class="menu" aria-label="Hovudmeny"><a href="index.html">Ledige stillingar</a><a href="index.html#varsel">Jobbvarsel</a></nav>
+    <a class="btn sm" href="bedrift.html">For bedrifter</a>
+  </div>
+</header>
+
+<main>
+  <section>
+    <div class="wrap" style="display:grid;gap:18px">
+      <a class="back" href="index.html#stillingar">← Alle stillingar</a>
+      <div id="ad"><div class="skeleton" style="height:320px"></div></div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-bottom" style="border:0;padding:0">
+      <span>© <span class="js-year">2026</span> Kystjobb · <span class="mail js-contact-email">post@kystjobb.no</span></span>
+      <a href="index.html#kontakt">Kontakt oss</a>
+    </div>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.js"></script>
+<script src="assets/config.js"></script>
+<script src="assets/common.js"></script>
+<script>
+(function () {
+  const { sb, esc, $, logoHtml, fmtDate, agoText, toast } = KJ;
+  const id = new URLSearchParams(location.search).get("id");
+  const box = $("#ad");
+  const notFound = () => { box.innerHTML = '<div class="empty">Fann ikkje stillinga. Ho kan vere fjerna eller ha gått ut på dato. <a href="index.html#stillingar">Sjå alle ledige stillingar</a>.</div>'; };
+
+  async function load() {
+    if (!id) return notFound();
+    const { data: j, error } = await sb.from("jobs").select("*").eq("id", id).eq("status", "approved").maybeSingle();
+    if (error || !j) return notFound();
+    document.title = `${j.title} – ${j.company_name} – Kystjobb`;
+    const expired = j.deadline && j.deadline < new Date().toISOString().slice(0, 10);
+    const facts = [
+      ["Arbeidsgivar", j.company_name],
+      ["Stad", `${j.place}, ${j.region}`],
+      ["Stillingstype", j.type],
+      ["Tilsetjing", j.employment],
+      ["Turnus", j.turnus],
+      ["Søknadsfrist", j.deadline ? fmtDate(j.deadline) : "Snarast"]
+    ].filter(([, v]) => v);
+    const apply = [];
+    if (!expired && j.apply_url) apply.push(`<a class="btn" href="${esc(j.apply_url)}" target="_blank" rel="noopener">Søk på stillinga</a>`);
+    if (!expired && j.apply_email) apply.push(`<p style="margin:0">Send søknad til<br><b style="user-select:all">${esc(j.apply_email)}</b></p>`);
+    if (expired) apply.push('<p class="status err" style="margin:0">Søknadsfristen har gått ut.</p>');
+    box.innerHTML = `
+      <div class="adpage">
+        <article class="adpage-main">
+          <div class="adpage-head">
+            ${logoHtml(j.company_name, j.logo_path, "ad-logo")}
+            <div style="min-width:0">
+              <div class="ad-co" style="font-size:.95rem">${esc(j.company_name)}</div>
+              <h1>${esc(j.title)}</h1>
+            </div>
+          </div>
+          ${j.featured ? '<div><span class="tag hot">Framheva</span></div>' : ""}
+          ${j.description ? `<div class="adpage-desc">${esc(j.description)}</div>` : ""}
+          <p class="muted" style="margin:0;font-size:.88rem">Lagt ut ${agoText(j.created_at).toLowerCase()}${j.source === "nav" && j.source_url ? ` · <a href="${esc(j.source_url)}" target="_blank" rel="noopener">Kjelde: NAV</a>` : ""}</p>
+        </article>
+        <aside class="adpage-side">
+          <dl>${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>
+          ${apply.join("")}
+          <button class="btn ghost sm" type="button" id="shareBtn">Kopier lenke til annonsen</button>
+        </aside>
+      </div>`;
+    $("#shareBtn").addEventListener("click", async () => {
+      try { await navigator.clipboard.writeText(location.href); toast("Lenka er kopiert"); }
+      catch (e) { toast("Kopier lenka frå adresselinja"); }
+    });
+  }
+  load();
+})();
+</script>
+</body>
+</html>

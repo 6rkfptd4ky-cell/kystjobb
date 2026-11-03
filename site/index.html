@@ -61,8 +61,7 @@
         <div><div class="eyebrow">Ledige stillingar</div><h2>Finn neste tur</h2></div>
         <span class="count" id="count" aria-live="polite"></span>
       </div>
-      <div class="jobs-head" aria-hidden="true"><span></span><span>Stilling</span><span>Stad</span><span>Type</span><span>Frist</span><span></span></div>
-      <div class="jobs list" id="jobs">
+      <div class="ads" id="jobs">
         <div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div>
       </div>
     </div>
@@ -202,26 +201,18 @@
     if (!JOBS.length) { box.innerHTML = '<div class="empty">Det ligg ingen stillingar ute akkurat no. Meld deg på jobbvarsel, så får du beskjed når nye kjem.</div>'; return; }
     if (!list.length) { box.innerHTML = '<div class="empty">Ingen stillingar passar søket. Prøv eit anna fylke eller ein annan stillingstype.</div>'; return; }
     box.innerHTML = list.map((j) => `
-      <details class="job${j.featured ? " featured" : ""}">
-        <summary>
-          ${logoHtml(j.company_name, j.logo_path)}
-          <div class="j-main">
-            <h3>${esc(j.title)}${j.featured ? ' <span class="tag hot">Framheva</span>' : ""}</h3>
-            <div class="co">${esc(j.company_name)}</div>
+      <a class="ad${j.featured ? " featured" : ""}" href="stilling.html?id=${encodeURIComponent(j.id)}">
+        ${logoHtml(j.company_name, j.logo_path, "ad-logo")}
+        <div class="ad-body">
+          <div class="ad-top"><span class="ad-co">${esc(j.company_name)}</span>${j.featured ? '<span class="tag hot">Framheva</span>' : ""}</div>
+          <h3 class="ad-title">${esc(j.title)}</h3>
+          <div class="ad-meta">
+            <span>${esc(j.place)}, ${esc(j.region)}</span>
+            <span>${esc(j.type)}</span>
+            <span>Frist: ${j.deadline ? fmtDate(j.deadline) : "Snarast"}</span>
           </div>
-          <div class="j-info">
-            <div class="j-col"><small>Stad</small><span>${esc(j.place)}<span class="muted">, ${esc(j.region)}</span></span></div>
-            <div class="j-col"><small>Type</small><span>${esc(j.type)}</span></div>
-            <div class="j-col j-frist"><small>Frist</small><span>${j.deadline ? fmtDate(j.deadline) : "Snarast"}</span></div>
-          </div>
-          <svg class="chev" viewBox="0 0 20 20" aria-hidden="true"><path d="m5 8 5 5 5-5" fill="none" stroke="currentColor" stroke-width="2"/></svg>
-        </summary>
-        <div class="body">
-          ${j.description ? `<p>${esc(j.description)}</p>` : ""}
-          <p class="muted" style="font-size:.88rem">${esc([j.employment, j.turnus ? "Turnus " + j.turnus : "", "Lagt ut " + agoText(j.created_at).toLowerCase()].filter(Boolean).join(" · "))}</p>
-          ${applyHtml(j)}
         </div>
-      </details>`).join("");
+      </a>`).join("");
   }
 
   async function load() {
