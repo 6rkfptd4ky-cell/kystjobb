@@ -124,8 +124,8 @@ Deno.serve(async (req) => {
       const quick = norm(`${fe.title || item.title} ${fe.businessName}`);
       if (!hasAny(quick, STRONG) && !hasAny(quick, EMPLOYER_HINTS)) { stats.skipped++; continue; }
       const modified = item.date_modified || fe.sistEndret || "";
-      if (seenRun.has(uuid + modified)) continue;
-      seenRun.add(uuid + modified);
+      if (seenRun.has(uuid)) continue; // detaljane viser alltid nyaste versjon
+      seenRun.add(uuid);
       // Allereie vurdert med same endringstidspunkt? Då hoppar vi over.
       const { data: seen } = await db.from("nav_seen").select("modified").eq("uuid", uuid).maybeSingle();
       if (seen && seen.modified === modified) continue;
