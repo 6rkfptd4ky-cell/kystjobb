@@ -25,10 +25,12 @@ const STRONG = [
   "akvakultur", "havbruk", "oppdrett", "fiskeoppdrett", "lakseoppdrett", "settefisk", "smolt", "matfisk",
   "røkt", "brønnbåt", "fôrflåte", "fôrbåt", "fôring", "merd", "notbøter", "lusetelling", "rensefisk",
   "fiskehelse", "fiskeslakt", "lakseslakteri", "slakteri", "sjømat", "fiskeri", "fiskebåt", "kystfiske",
-  "havfiske", "fiskar", "fisker", "trålar", "tråler", "lineband", "fiskemottak", "servicebåt", "lokalitet",
-  "salmon", "aquaculture", "seafood", "laks", "torsk", "kveite", "steinbit", "rov-pilot",
+  "havfiske", "fiskar", "fisker", "trålar", "tråler", "lineband", "fiskemottak", "servicebåt", "lokalitetsleiar", "lokalitetsleder", "lokalitetsansvar",
+  "salmon", "aquaculture", "seafood", "lakseoppdrett", "laksenæring", "laksen", "rov-pilot",
 ];
 const EMPLOYER_HINTS = ["laks", "salmon", "havbruk", "fjordbruk", "fiskeoppdrett", "aqua", "seafood", "sjømat", "smolt", "fisk", "marine", "akva", "mowi", "salmar", "lerøy", "cermaq", "grieg", "nordlaks", "kvarøy", "ode as", "brønnbåt", "sølvtrans"];
+// Offentlege og andre bransjar som ofte gir falske treff på stadnamn (t.d. «Laksvatn»).
+const EXCLUDE_EMPLOYER = ["kommune", "fylkeskommune", "helse", "sjukehus", "sykehus", "barnehage", "skule", "skole"];
 const EXCLUDE = ["fiskehandlar i butikk", "sjåfør buss", "barnehage", "sjukepleiar", "sykepleier", "lærar", "lærer"];
 
 const norm = (s) => String(s || "").toLowerCase();
@@ -149,7 +151,7 @@ Deno.serve(async (req) => {
       const cats = [...(ad.categoryList || []).map((c) => c.name), ...(ad.occupationCategories || []).flatMap((c) => [c.level1, c.level2])].join(" ");
       const desc = stripHtml(ad.description);
       const full = norm(`${ad.title} ${employer} ${cats} ${desc.slice(0, 1500)}`);
-      if (!hasAny(full, STRONG) || hasAny(full, EXCLUDE)) { stats.skipped++; await markSeen(); continue; }
+      if (!hasAny(full, STRONG) || hasAny(full, EXCLUDE) || hasAny(norm(employer), EXCLUDE_EMPLOYER)) { stats.skipped++; await markSeen(); continue; }
 
       const navLink = `https://arbeidsplassen.nav.no/stillinger/stilling/${uuid}`;
       const row = {
