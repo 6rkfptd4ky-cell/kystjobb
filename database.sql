@@ -195,3 +195,15 @@ alter table public.favorites enable row level security;
 drop policy if exists "eigne favorittar" on public.favorites;
 create policy "eigne favorittar" on public.favorites for all to authenticated
   using (user_id = auth.uid()) with check (user_id = auth.uid());
+
+-- ---------- Automatisk henting frå NAV ----------
+alter table public.jobs add column if not exists nav_uuid text;
+create unique index if not exists jobs_nav_uuid_uniq on public.jobs (nav_uuid) where nav_uuid is not null;
+update public.jobs set nav_uuid = substring(source_url from '([0-9a-f-]{36})$')
+  where source = 'nav' and nav_uuid is null and source_url ~ '[0-9a-f-]{36}$';
+create table if not exists public.nav_state (
+  id int primary key,
+  next_url text,
+  updated_at timestamptz not null default now()
+);
+alter table public.nav_state enable row level security;

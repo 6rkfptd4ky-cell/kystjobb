@@ -1,2 +1,4 @@
 [build]
   publish = "site"
+  # Bygg berre når noko i site/ er endra, så vi sparar Netlify-kredittar.
+  ignore = "git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF -- site/"
