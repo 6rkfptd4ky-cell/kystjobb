@@ -91,8 +91,41 @@
   }
   window.addEventListener("scroll", onScroll, { passive: true });
 
+  // Meny (tre strekar)
+  function setupDrawer() {
+    const btn = $("#menuBtn"), drawer = $("#drawer"), overlay = $("#drawerOverlay");
+    if (!btn || !drawer) return;
+    let lastFocus = null;
+    const open = () => {
+      lastFocus = document.activeElement;
+      drawer.hidden = false; overlay.hidden = false;
+      requestAnimationFrame(() => { drawer.classList.add("open"); overlay.classList.add("open"); });
+      btn.setAttribute("aria-expanded", "true"); document.body.classList.add("no-scroll");
+      setTimeout(() => $("#drawerClose").focus(), 50);
+    };
+    const close = () => {
+      drawer.classList.remove("open"); overlay.classList.remove("open");
+      btn.setAttribute("aria-expanded", "false"); document.body.classList.remove("no-scroll");
+      setTimeout(() => { drawer.hidden = true; overlay.hidden = true; }, reduce ? 0 : 260);
+      if (lastFocus) lastFocus.focus();
+    };
+    btn.addEventListener("click", open);
+    $("#drawerClose").addEventListener("click", close);
+    overlay.addEventListener("click", close);
+    drawer.addEventListener("click", (e) => { if (e.target.closest("a")) close(); });
+    document.addEventListener("keydown", (e) => {
+      if (drawer.hidden) return;
+      if (e.key === "Escape") close();
+      if (e.key === "Tab") {
+        const f = $$("a, button", drawer); const first = f[0], last = f[f.length - 1];
+        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+      }
+    });
+  }
+
   document.addEventListener("DOMContentLoaded", () => {
-    observe(); onScroll();
+    setupDrawer(); observe(); onScroll();
     $$(".js-contact-email").forEach((el) => (el.textContent = C.CONTACT_EMAIL));
     $$(".js-year").forEach((el) => (el.textContent = new Date().getFullYear()));
   });

@@ -13,14 +13,32 @@
 <body>
 <header class="bar">
   <div class="wrap">
+    <button class="menu-btn" id="menuBtn" type="button" aria-label="Opne meny" aria-expanded="false" aria-controls="drawer"><span></span><span></span><span></span></button>
     <a class="logo" href="index.html" aria-label="Kystjobb, framside">
       <svg class="logo-mark" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10" fill="#10273A"/><path d="M11 10v20M11 21l9-11M14 18l7 12" fill="none" stroke="#F2F5F7" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M29 10v13.5a5.5 5.5 0 0 1-9.6 3.7" fill="none" stroke="#E0A243" stroke-width="3.2" stroke-linecap="round"/><path d="M6 34.5c3-2 6-2 9 0s6 2 9 0 6-2 10 0" fill="none" stroke="#E0A243" stroke-width="1.8" stroke-linecap="round" opacity=".85"/></svg>
       <span class="logo-word">Kystjobb</span>
     </a>
-    <nav class="menu" aria-label="Hovudmeny"><a href="index.html">Ledige stillingar</a><a href="bedrift.html" aria-current="page">For bedrifter</a></nav>
+    <span class="bar-space"></span>
+    <a class="bar-icon" href="index.html#varsel" aria-label="Jobbvarsel på e-post" title="Jobbvarsel på e-post"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><span class="bar-icon-text">Jobbvarsel</span></a>
+    <a class="btn sm" id="loginLink" href="bedrift.html"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>Logg inn</a>
     <button class="btn ghost sm" id="logoutBtn" type="button" hidden>Logg ut</button>
   </div>
 </header>
+<div class="drawer-overlay" id="drawerOverlay" hidden></div>
+<nav class="drawer" id="drawer" aria-label="Meny" hidden>
+  <div class="drawer-head">
+    <a class="logo" href="index.html"><svg class="logo-mark" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10" fill="#10273A"/><path d="M11 10v20M11 21l9-11M14 18l7 12" fill="none" stroke="#F2F5F7" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M29 10v13.5a5.5 5.5 0 0 1-9.6 3.7" fill="none" stroke="#E0A243" stroke-width="3.2" stroke-linecap="round"/><path d="M6 34.5c3-2 6-2 9 0s6 2 9 0 6-2 10 0" fill="none" stroke="#E0A243" stroke-width="1.8" stroke-linecap="round" opacity=".85"/></svg><span class="logo-word">Kystjobb</span></a>
+    <button class="drawer-close" id="drawerClose" type="button" aria-label="Lukk meny">✕</button>
+  </div>
+  <div class="drawer-links">
+    <a href="index.html#stillingar"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg><span><b>Ledige stillingar</b><small>Alle jobbane langs kysten</small></span></a>
+    <a href="index.html#varsel"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><span><b>Jobbvarsel på e-post</b><small>Få nye stillingar rett i innboksen</small></span></a>
+    <a href="index.html#kontakt"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></svg><span><b>Kontakt oss</b><small>Spørsmål, tips eller samarbeid</small></span></a>
+    <a href="bedrift.html"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="8" width="16" height="12" rx="2"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><span><b>For bedrifter</b><small>Legg ut stilling, gratis å starte</small></span></a>
+    <a href="bedrift.html"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span><b>Logg inn</b><small>For bedrifter med konto</small></span></a>
+  </div>
+  <div class="drawer-foot"><small>E-post</small><span class="mail js-contact-email">post@kystjobb.no</span></div>
+</nav>
 
 <main>
   <!-- Ikkje innlogga -->
@@ -235,7 +253,7 @@
 
   async function route(session) {
     user = session ? session.user : null;
-    $("#logoutBtn").hidden = !user;
+    $("#logoutBtn").hidden = !user; $("#loginLink").hidden = !!user;
     $("#authView").hidden = !!user; $("#appView").hidden = !user;
     if (!user) return;
     try { company = await ensureCompany(); paintProfile(); loadMyJobs(); }
