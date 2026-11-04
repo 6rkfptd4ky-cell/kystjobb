@@ -117,6 +117,7 @@
   const { C, sb, esc, $, $$, logoHtml, fmtDate, agoText, fillSelect, setStatus, uploadLogo, nbErr, toast } = KJ;
   fillSelect($("#aType"), C.TYPES); fillSelect($("#aRegion"), C.REGIONS); fillSelect($("#aEmp"), C.EMPLOYMENT);
   let ALERTS = [];
+  let STATS = new Map();
   const listOf = (arr, old, none = "Alle") => (arr && arr.length ? arr.join(", ") : old || none);
 
   $("#tabs").addEventListener("click", (e) => {
@@ -157,7 +158,7 @@
         ${logoHtml(j.company_name, j.logo_path)}
         <div><h3>${esc(j.title)}</h3><div class="co">${esc(j.company_name)}</div></div>
         <div class="side"><div class="tags">${j.featured_requested && !j.featured ? '<span class="tag hot">Vil ha framheva</span>' : ""}${j.featured ? '<span class="tag hot">Framheva</span>' : ""}<span class="tag">${esc(j.source)}</span></div>
-          <span class="frist">${j.deadline ? "Frist " + fmtDate(j.deadline) : "Ingen frist"}</span></div>
+          <span class="frist">${j.deadline ? "Frist " + fmtDate(j.deadline) : "Ingen frist"}</span>${mode === "approved" ? `<span class="frist">👁 ${(STATS.get(j.id) || {}).views || 0} · ♥ ${(STATS.get(j.id) || {}).favorites || 0}</span>` : ""}</div>
         <div class="meta"><span>${esc(j.place)}, ${esc(j.region)}</span><span>${esc(j.type)}</span><span>Lagt inn ${agoText(j.created_at).toLowerCase()}</span></div>
       </summary>
       <div class="body">
@@ -172,6 +173,8 @@
   async function loadJobs() {
     const { data, error } = await sb.from("jobs").select("*, companies(name, org_number, contact_email, website)").in("status", ["pending", "approved"]).order("created_at", { ascending: false });
     if (error) return toast("Fekk ikkje henta stillingar: " + nbErr(error), "err");
+    const st = await sb.rpc("job_stats");
+    STATS = new Map((st.data || []).map((r) => [r.job_id, r]));
     const pend = data.filter((j) => j.status === "pending"), appr = data.filter((j) => j.status === "approved");
     $("#nPending").textContent = pend.length; $("#nApproved").textContent = appr.length;
     $("#pendingList").innerHTML = pend.length ? `<div class="jobs">${pend.map((j) => jobCard(j, "pending")).join("")}</div>` : '<div class="empty">Ingen stillingar ventar på godkjenning.</div>';

@@ -213,3 +213,20 @@ create table if not exists public.nav_seen (
   modified text
 );
 alter table public.nav_seen enable row level security;
+
+-- ---------- Statistikk: visningar og favorittar ----------
+alter table public.jobs add column if not exists views int not null default 0;
+create or replace function public.count_view(p_job uuid) returns void
+language sql security definer set search_path = public as $$
+  update public.jobs set views = views + 1 where id = p_job and status = 'approved';
+$$;
+grant execute on function public.count_view(uuid) to anon, authenticated;
+
+-- Bedrifta ser tala for sine eigne stillingar, admin ser alle.
+create or replace function public.job_stats() returns table (job_id uuid, views int, favorites int)
+language sql stable security definer set search_path = public as $$
+  select j.id, j.views, (select count(*)::int from public.favorites f where f.job_id = j.id)
+  from public.jobs j
+  where j.created_by = auth.uid() or public.is_admin();
+$$;
+grant execute on function public.job_stats() to authenticated;

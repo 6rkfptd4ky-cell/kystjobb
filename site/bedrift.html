@@ -237,11 +237,18 @@
     const box = $("#myJobs");
     if (error) { box.textContent = "Fekk ikkje henta stillingane."; return; }
     if (!data.length) { box.innerHTML = '<div class="empty">Du har ikkje lagt ut nokon stillingar enno. Bruk skjemaet over for å legge ut den første.</div>'; return; }
-    box.className = "table-wrap";
-    box.innerHTML = `<table><thead><tr><th>Stilling</th><th>Stad</th><th>Frist</th><th>Status</th><th></th></tr></thead><tbody>${data.map((j) => `
-      <tr><td><b>${esc(j.title)}</b>${j.featured ? ' <span class="tag hot">Framheva</span>' : ""}</td><td>${esc(j.place)}, ${esc(j.region)}</td>
+    const { data: stats } = await sb.rpc("job_stats");
+    const S = new Map((stats || []).map((r) => [r.job_id, r]));
+    const tv = data.reduce((a, j) => a + ((S.get(j.id) || {}).views || 0), 0);
+    const tf = data.reduce((a, j) => a + ((S.get(j.id) || {}).favorites || 0), 0);
+    box.className = "";
+    box.innerHTML = `<div class="statrow"><div class="stat"><b>${tv}</b><span>visningar totalt</span></div><div class="stat"><b>${tf}</b><span>har lagra stillingane</span></div><div class="stat"><b>${data.filter((j) => j.status === "approved").length}</b><span>publiserte stillingar</span></div></div>
+    <div class="table-wrap"><table><thead><tr><th>Stilling</th><th>Stad</th><th>Frist</th><th>Status</th><th class="num">Visningar</th><th class="num">Lagra</th><th></th></tr></thead><tbody>${data.map((j) => `
+      <tr><td><b>${j.status === "approved" ? `<a href="stilling.html?id=${encodeURIComponent(j.id)}">${esc(j.title)}</a>` : esc(j.title)}</b>${j.featured ? ' <span class="tag hot">Framheva</span>' : ""}</td><td>${esc(j.place)}, ${esc(j.region)}</td>
       <td>${j.deadline ? fmtDate(j.deadline) : "–"}</td><td><span class="tag ${j.status}">${STATUS[j.status]}</span></td>
-      <td><button class="btn bad sm" type="button" data-del="${j.id}">Slett</button></td></tr>`).join("")}</tbody></table>`;
+      <td class="num">${(S.get(j.id) || {}).views || 0}</td><td class="num">${(S.get(j.id) || {}).favorites || 0}</td>
+      <td><button class="btn bad sm" type="button" data-del="${j.id}">Slett</button></td></tr>`).join("")}</tbody></table></div>
+    <p class="muted" style="margin:10px 0 0;font-size:.82rem">Ein visning blir talt når nokon opnar annonsa (maks éin gong per person per døgn). «Lagra» er kor mange jobbsøkarar som har lagt ho i favorittane sine.</p>`;
   }
   $("#myJobs").addEventListener("click", async (e) => {
     const b = e.target.closest("[data-del]"); if (!b) return;

@@ -116,7 +116,14 @@
       catch (e) { toast("Kopier lenka frå adresselinja"); }
     });
   }
-  KJ.loadFavs().then(load);
+  // Tel visninga éin gong per nettlesar per døgn
+  function countView() {
+    if (!id) return;
+    const key = "kj-view-" + id;
+    try { const last = Number(localStorage.getItem(key) || 0); if (Date.now() - last < 864e5) return; localStorage.setItem(key, String(Date.now())); } catch (e) {}
+    sb.rpc("count_view", { p_job: id }).then(() => {}, () => {});
+  }
+  KJ.loadFavs().then(load).then(countView);
 })();
 </script>
 </body>
