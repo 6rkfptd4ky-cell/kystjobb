@@ -207,3 +207,9 @@ create table if not exists public.nav_state (
   updated_at timestamptz not null default now()
 );
 alter table public.nav_state enable row level security;
+alter table public.jobs add column if not exists nav_modified text;
+create table if not exists public.nav_seen (
+  uuid text primary key,
+  modified text
+);
+alter table public.nav_seen enable row level security;

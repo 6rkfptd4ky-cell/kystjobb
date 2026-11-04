@@ -11,7 +11,7 @@ import { createClient } from "jsr:@supabase/supabase-js@2";
 
 const NAV = "https://pam-stilling-feed.nav.no";
 const MAX_PAGES = 25;          // per køyring, så vi held oss innanfor tidsgrensa
-const MAX_DETAILS = 60;        // maks annonsar vi hentar detaljar for per køyring
+const MAX_DETAILS = 80;        // maks annonsar vi hentar detaljar for per køyring
 const START_DAYS_BACK = 21;    // første køyring: start så mange dagar tilbake
 
 const REGION_MAP = {
@@ -32,7 +32,15 @@ const EMPLOYER_HINTS = ["laks", "salmon", "havbruk", "fjordbruk", "fiskeoppdrett
 const EXCLUDE = ["fiskehandlar i butikk", "sjåfør buss", "barnehage", "sjukepleiar", "sykepleier", "lærar", "lærer"];
 
 const norm = (s) => String(s || "").toLowerCase();
-const hasAny = (text, words) => words.some((w) => text.includes(w));
+// Ordet må starte eit ord ("laks" treff "lakseslakteri", men ikkje "Lakselv" eller "klaks").
+const NOT_WORD = "[^a-zæøå0-9]";
+const BLOCK = ["lakselv"];
+const wordRe = (w) => new RegExp(`(^|${NOT_WORD})${w.replace(/[-]/g, "\\-")}`, "i");
+const RE_CACHE = new Map();
+const hasAny = (text, words) => {
+  let t = text; BLOCK.forEach((b) => (t = t.split(b).join(" ")));
+  return words.some((w) => { if (!RE_CACHE.has(w)) RE_CACHE.set(w, wordRe(w)); return RE_CACHE.get(w).test(t); });
+};
 
 function pickType(title, text) {
   const t = norm(title) + " " + norm(text).slice(0, 400);
@@ -42,7 +50,7 @@ function pickType(title, text) {
   if (/slakt|prosess|filet|produksjonsmedarbeid|pakkeri|fiskemottak/.test(t)) return "Slakteri og prosessering";
   if (/røkt/.test(t)) return "Røktar";
   if (/driftsoperatør|havbruksoperatør|akvakulturoperatør|havbruksarbeid/.test(t)) return "Driftsoperatør";
-  if (/matros|skipper|styrmann|maskinist|maskinsjef|servicebåt|båtførar|båtfører|kaptein|rov/.test(t)) return "Servicefartøy";
+  if (/matros|skipper|styrmann|maskinist|maskinsjef|servicebåt|båtførar|båtfører|kaptein|\brov\b|rov-pilot/.test(t)) return "Servicefartøy";
   if (/mekanik|tekniker|teknikar|elektr|vedlikehald|vedlikehold|automasjon|driftstekn/.test(t)) return "Teknisk og vedlikehald";
   if (/leiar|leder|sjef|koordinator|biolog|fiskehelse|veterinær|controller|ansvarleg|ansvarlig/.test(t)) return "Leiing og fag";
   if (/fiskar|fisker|mannskap|trål|line|kystfiske|havfiske/.test(t)) return "Fiskeri og mannskap";
@@ -89,8 +97,9 @@ Deno.serve(async (req) => {
   const firstHeaders = { ...headers };
   if (!st || !st.next_url) firstHeaders["If-Modified-Since"] = new Date(Date.now() - START_DAYS_BACK * 864e5).toUTCString();
 
-  let details = 0, lastUrl = pageUrl;
-  for (let i = 0; i < MAX_PAGES && pageUrl; i++) {
+  let details = 0, lastUrl = pageUrl, capped = false;
+  const seenRun = new Set();
+  pages: for (let i = 0; i < MAX_PAGES && pageUrl; i++) {
     const res = await fetch(NAV + pageUrl, { headers: i === 0 ? firstHeaders : headers });
     if (res.status === 304) break;
     if (!res.ok) { stats.errors.push(`feed ${res.status} på ${pageUrl}`); break; }
@@ -114,8 +123,15 @@ Deno.serve(async (req) => {
 
       const quick = norm(`${fe.title || item.title} ${fe.businessName}`);
       if (!hasAny(quick, STRONG) && !hasAny(quick, EMPLOYER_HINTS)) { stats.skipped++; continue; }
-      if (details >= MAX_DETAILS) { stats.skipped++; continue; }
+      const modified = item.date_modified || fe.sistEndret || "";
+      if (seenRun.has(uuid + modified)) continue;
+      seenRun.add(uuid + modified);
+      // Allereie vurdert med same endringstidspunkt? Då hoppar vi over.
+      const { data: seen } = await db.from("nav_seen").select("modified").eq("uuid", uuid).maybeSingle();
+      if (seen && seen.modified === modified) continue;
+      if (details >= MAX_DETAILS) { capped = true; break pages; }
       stats.candidates++;
+      const markSeen = async () => { if (!dry) await db.from("nav_seen").upsert({ uuid, modified }); };
 
       details++;
       const dres = await fetch(NAV + item.url, { headers });
@@ -123,17 +139,17 @@ Deno.serve(async (req) => {
       const raw = await dres.json();
       const ad = raw.ad_content || raw.json || raw;
       const status = raw.status || fe.status;
-      if (status && status !== "ACTIVE") continue;
+      if (status && status !== "ACTIVE") { await markSeen(); continue; }
 
       const wl = (ad.workLocations || [])[0] || {};
       const region = REGION_MAP[String(wl.county || "").toUpperCase().trim()];
-      if (!region) { stats.skipped++; continue; }
+      if (!region) { stats.skipped++; await markSeen(); continue; }
 
       const employer = (ad.employer && ad.employer.name) || ad.businessName || fe.businessName || "Ukjend arbeidsgivar";
       const cats = [...(ad.categoryList || []).map((c) => c.name), ...(ad.occupationCategories || []).flatMap((c) => [c.level1, c.level2])].join(" ");
       const desc = stripHtml(ad.description);
       const full = norm(`${ad.title} ${employer} ${cats} ${desc.slice(0, 1500)}`);
-      if (!hasAny(full, STRONG) || hasAny(full, EXCLUDE)) { stats.skipped++; continue; }
+      if (!hasAny(full, STRONG) || hasAny(full, EXCLUDE)) { stats.skipped++; await markSeen(); continue; }
 
       const navLink = `https://arbeidsplassen.nav.no/stillinger/stilling/${uuid}`;
       const row = {
@@ -151,6 +167,7 @@ Deno.serve(async (req) => {
         source: "nav",
         source_url: navLink,
         status: "approved",
+        nav_modified: modified,
       };
       if (stats.examples.length < 5) stats.examples.push({ title: row.title, company: row.company_name, region: row.region, type: row.type });
       if (dry) continue;
@@ -163,12 +180,15 @@ Deno.serve(async (req) => {
         const { error } = await db.from("jobs").insert(row);
         error ? stats.errors.push(error.message) : stats.inserted++;
       }
+      await markSeen();
     }
 
     if (!page.next_url) break;
     pageUrl = page.next_url;
   }
+  // Nådde vi taket for detaljar, startar neste køyring på same side (allereie vurderte blir hoppa over).
+  if (capped) pageUrl = lastUrl;
 
   if (!dry) await db.from("nav_state").upsert({ id: 1, next_url: pageUrl || lastUrl, updated_at: new Date().toISOString() });
-  return Response.json({ dry, ...stats, next_url: pageUrl || lastUrl });
+  return Response.json({ dry, capped, ...stats, next_url: pageUrl || lastUrl });
 });
