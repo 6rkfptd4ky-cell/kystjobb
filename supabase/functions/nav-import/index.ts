@@ -10,9 +10,9 @@
 import { createClient } from "jsr:@supabase/supabase-js@2";
 
 const NAV = "https://pam-stilling-feed.nav.no";
-const MAX_PAGES = 25;          // per køyring, så vi held oss innanfor tidsgrensa
-const MAX_DETAILS = 80;        // maks annonsar vi hentar detaljar for per køyring
-const START_DAYS_BACK = 21;    // første køyring: start så mange dagar tilbake
+const MAX_PAGES = 4;           // per køyring, så vi held oss innanfor CPU-grensa (køyrer ofte)
+const MAX_DETAILS = 40;        // maks annonsar vi hentar detaljar for per køyring
+const START_DAYS_BACK = 10;    // første køyring: start så mange dagar tilbake
 
 const REGION_MAP = {
   "FINNMARK": "Finnmark", "TROMS": "Troms", "TROMS OG FINNMARK": "Troms", "NORDLAND": "Nordland",
@@ -33,13 +33,13 @@ const EXCLUDE = ["fiskehandlar i butikk", "sjåfør buss", "barnehage", "sjukepl
 
 const norm = (s) => String(s || "").toLowerCase();
 // Ordet må starte eit ord ("laks" treff "lakseslakteri", men ikkje "Lakselv" eller "klaks").
-const NOT_WORD = "[^a-zæøå0-9]";
-const BLOCK = ["lakselv"];
-const wordRe = (w) => new RegExp(`(^|${NOT_WORD})${w.replace(/[-]/g, "\\-")}`, "i");
-const RE_CACHE = new Map();
+// Éin samla regex per liste, så det kostar lite CPU.
+const esc = (w) => w.replace(/[.*+?^${}()|[\]\\-]/g, "\\$&");
+const listRe = (words) => new RegExp(`(?:^|[^a-zæøå0-9])(?:${words.map(esc).join("|")})`, "i");
+const RE = new Map();
 const hasAny = (text, words) => {
-  let t = text; BLOCK.forEach((b) => (t = t.split(b).join(" ")));
-  return words.some((w) => { if (!RE_CACHE.has(w)) RE_CACHE.set(w, wordRe(w)); return RE_CACHE.get(w).test(t); });
+  if (!RE.has(words)) RE.set(words, listRe(words));
+  return RE.get(words).test(text.replace(/lakselv/g, " "));
 };
 
 function pickType(title, text) {
@@ -185,6 +185,7 @@ Deno.serve(async (req) => {
 
     if (!page.next_url) break;
     pageUrl = page.next_url;
+    if (!dry) await db.from("nav_state").upsert({ id: 1, next_url: pageUrl, updated_at: new Date().toISOString() });
   }
   // Nådde vi taket for detaljar, startar neste køyring på same side (allereie vurderte blir hoppa over).
   if (capped) pageUrl = lastUrl;
