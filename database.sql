@@ -166,3 +166,32 @@ create policy "stillingar ny" on public.jobs for insert to authenticated
         select 1 from public.companies c where c.id = company_id and c.owner = auth.uid()))
     )
   );
+
+-- ---------- Jobbsøkarar: profil, favorittar og e-postvarsel ----------
+create table if not exists public.profiles (
+  user_id uuid primary key default auth.uid() references auth.users on delete cascade,
+  email text,
+  email_opt_in boolean not null default false,
+  regions text[] not null default '{}',
+  types text[] not null default '{}',
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+alter table public.profiles enable row level security;
+drop policy if exists "eigen profil les" on public.profiles;
+create policy "eigen profil les" on public.profiles for select using (user_id = auth.uid() or public.is_admin());
+drop policy if exists "eigen profil ny" on public.profiles;
+create policy "eigen profil ny" on public.profiles for insert to authenticated with check (user_id = auth.uid());
+drop policy if exists "eigen profil endre" on public.profiles;
+create policy "eigen profil endre" on public.profiles for update to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid());
+
+create table if not exists public.favorites (
+  user_id uuid not null default auth.uid() references auth.users on delete cascade,
+  job_id uuid not null references public.jobs on delete cascade,
+  created_at timestamptz not null default now(),
+  primary key (user_id, job_id)
+);
+alter table public.favorites enable row level security;
+drop policy if exists "eigne favorittar" on public.favorites;
+create policy "eigne favorittar" on public.favorites for all to authenticated
+  using (user_id = auth.uid()) with check (user_id = auth.uid());

@@ -91,6 +91,57 @@
   }
   window.addEventListener("scroll", onScroll, { passive: true });
 
+  // Nedtrekksboks med avkryssing (gjenbrukbar)
+  function setupMulti(root = document) {
+    const ms = $$(".multi", root).map((m) => {
+      const btn = m.querySelector(".multi-btn"), panel = m.querySelector(".multi-panel");
+      const update = () => {
+        const v = $$(`input[name="${m.dataset.name}"]:checked`, m).map((i) => i.value), out = m.querySelector(".multi-val");
+        out.textContent = !v.length ? m.dataset.all : v.length <= 2 ? v.join(", ") : `${v[0]} + ${v.length - 1} til`;
+        m.classList.toggle("has-val", v.length > 0);
+      };
+      const close = () => { panel.hidden = true; btn.setAttribute("aria-expanded", "false"); };
+      btn.addEventListener("click", () => { const o = panel.hidden; ms.forEach((x) => x.close()); panel.hidden = !o; btn.setAttribute("aria-expanded", String(o)); });
+      m.querySelector(".multi-done").addEventListener("click", () => { close(); btn.focus(); });
+      m.querySelector(".multi-clear").addEventListener("click", () => { $$("input", panel).forEach((i) => (i.checked = false)); update(); });
+      panel.addEventListener("change", update);
+      return { el: m, update, close };
+    });
+    document.addEventListener("click", (e) => { if (!e.target.closest(".multi")) ms.forEach((x) => x.close()); });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape") ms.forEach((x) => x.close()); });
+    return ms;
+  }
+
+  // Favorittar for innlogga jobbsøkarar
+  const heart = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>';
+  let favSet = new Set(), favUser = null;
+  async function loadFavs() {
+    const { data: { session } } = await sb.auth.getSession();
+    favUser = session ? session.user : null;
+    if (!favUser) { favSet = new Set(); return favSet; }
+    const { data } = await sb.from("favorites").select("job_id");
+    favSet = new Set((data || []).map((r) => r.job_id));
+    return favSet;
+  }
+  const isFav = (id) => favSet.has(id);
+  async function toggleFav(id, btn) {
+    if (!favUser) {
+      const here = location.pathname.split("/").pop() || "index.html";
+      toast("Logg inn for å lagre stillingar");
+      setTimeout(() => { location.href = "konto.html?next=" + encodeURIComponent(here + location.search) + "#ny"; }, 700);
+      return;
+    }
+    const on = !favSet.has(id);
+    btn.disabled = true;
+    const { error } = on ? await sb.from("favorites").insert({ job_id: id }) : await sb.from("favorites").delete().eq("job_id", id);
+    btn.disabled = false;
+    if (error && error.code !== "23505") return toast("Fekk ikkje lagra. Prøv igjen.", "err");
+    on ? favSet.add(id) : favSet.delete(id);
+    btn.classList.toggle("on", on); btn.setAttribute("aria-pressed", String(on));
+    btn.setAttribute("aria-label", on ? "Fjern frå favorittar" : "Lagre som favoritt");
+    toast(on ? "Lagra i favorittane dine" : "Fjerna frå favorittar");
+  }
+
   // Meny (tre strekar)
   function setupDrawer() {
     const btn = $("#menuBtn"), drawer = $("#drawer"), overlay = $("#drawerOverlay");
@@ -130,5 +181,5 @@
     $$(".js-year").forEach((el) => (el.textContent = new Date().getFullYear()));
   });
 
-  window.KJ = { observe, C, sb, esc, $, $$, logoUrl, logoHtml, fmtDate, agoText, daysAgo, fillSelect, toast, setStatus, uploadLogo, nbErr };
+  window.KJ = { observe, setupMulti, heart, loadFavs, isFav, toggleFav, C, sb, esc, $, $$, logoUrl, logoHtml, fmtDate, agoText, daysAgo, fillSelect, toast, setStatus, uploadLogo, nbErr };
 })();

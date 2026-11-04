@@ -219,11 +219,15 @@
   async function loadAlerts() {
     const { data, error } = await sb.from("alerts").select("*").order("created_at", { ascending: false });
     if (error) return toast("Fekk ikkje henta jobbvarsel.", "err");
+    const prof = await sb.from("profiles").select("user_id,email,regions,types,created_at").eq("email_opt_in", true);
+    const seen = new Set(data.map((a) => (a.email || "").toLowerCase()));
+    const fromProfiles = (prof.data || []).filter((p) => p.email && !seen.has(p.email.toLowerCase())).map((p) => ({ id: null, email: p.email, regions: p.regions, types: p.types, created_at: p.created_at, account: true }));
+    data.push(...fromProfiles);
     ALERTS = data; $("#nAlerts").textContent = data.length;
     $("#alertList").innerHTML = data.length
       ? `<table><thead><tr><th>E-post</th><th>Fylke</th><th>Type</th><th>Påmeld</th><th></th></tr></thead><tbody>${data.map((a) => `
         <tr><td>${esc(a.email)}</td><td>${esc(listOf(a.regions, a.region))}</td><td>${esc(listOf(a.types, a.type))}</td><td>${fmtDate(a.created_at.slice(0, 10))}</td>
-        <td><button class="btn bad sm" data-act="delAlert" data-id="${a.id}">Fjern</button></td></tr>`).join("")}</tbody></table>`
+        <td>${a.account ? '<span class="tag">Brukarkonto</span>' : `<button class="btn bad sm" data-act="delAlert" data-id="${a.id}">Fjern</button>`}</td></tr>`).join("")}</tbody></table>`
       : '<div class="empty">Ingen har meldt seg på jobbvarsel enno.</div>';
   }
   $("#csvBtn").onclick = () => {

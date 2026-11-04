@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="nn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Min konto – Kystjobb</title>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..900&family=Figtree:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+<header class="bar">
+  <div class="wrap">
+    <button class="menu-btn" id="menuBtn" type="button" aria-label="Opne meny" aria-expanded="false" aria-controls="drawer"><span></span><span></span><span></span></button>
+    <a class="logo" href="index.html" aria-label="Kystjobb, framside">
+      <svg class="logo-mark" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10" fill="#10273A"/><path d="M11 10v20M11 21l9-11M14 18l7 12" fill="none" stroke="#F2F5F7" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M29 10v13.5a5.5 5.5 0 0 1-9.6 3.7" fill="none" stroke="#E0A243" stroke-width="3.2" stroke-linecap="round"/><path d="M6 34.5c3-2 6-2 9 0s6 2 9 0 6-2 10 0" fill="none" stroke="#E0A243" stroke-width="1.8" stroke-linecap="round" opacity=".85"/></svg>
+      <span class="logo-word">Kystjobb</span>
+    </a>
+    <span class="bar-space"></span>
+    <a class="bar-icon" href="index.html#varsel" aria-label="Jobbvarsel på e-post" title="Jobbvarsel på e-post"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><span class="bar-icon-text">Jobbvarsel</span></a>
+    <a class="btn sm" id="loginLink" href="konto.html"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>Logg inn</a>
+    
+  </div>
+</header>
+<div class="drawer-overlay" id="drawerOverlay" hidden></div>
+<nav class="drawer" id="drawer" aria-label="Meny" hidden>
+  <div class="drawer-head">
+    <a class="logo" href="index.html"><svg class="logo-mark" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10" fill="#10273A"/><path d="M11 10v20M11 21l9-11M14 18l7 12" fill="none" stroke="#F2F5F7" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M29 10v13.5a5.5 5.5 0 0 1-9.6 3.7" fill="none" stroke="#E0A243" stroke-width="3.2" stroke-linecap="round"/><path d="M6 34.5c3-2 6-2 9 0s6 2 9 0 6-2 10 0" fill="none" stroke="#E0A243" stroke-width="1.8" stroke-linecap="round" opacity=".85"/></svg><span class="logo-word">Kystjobb</span></a>
+    <button class="drawer-close" id="drawerClose" type="button" aria-label="Lukk meny">✕</button>
+  </div>
+  <div class="drawer-links">
+    <a href="index.html#stillingar"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg><span><b>Ledige stillingar</b><small>Alle jobbane langs kysten</small></span></a>
+    <a href="index.html#varsel"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><span><b>Jobbvarsel på e-post</b><small>Få nye stillingar rett i innboksen</small></span></a>
+    <a href="index.html#kontakt"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></svg><span><b>Kontakt oss</b><small>Spørsmål, tips eller samarbeid</small></span></a>
+    <a href="bedrift.html"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="8" width="16" height="12" rx="2"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><span><b>For bedrifter</b><small>Legg ut stilling, gratis å starte</small></span></a>
+    <a href="konto.html"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span><b>Logg inn / Min konto</b><small>Favorittar og jobbvarsel</small></span></a>
+  </div>
+  <div class="drawer-foot"><small>E-post</small><span class="mail js-contact-email">post@kystjobb.no</span></div>
+</nav>
+
+<main>
+  <section id="authView" hidden>
+    <div class="wrap">
+      <div class="split">
+        <div style="display:grid;gap:14px;align-content:start">
+          <div class="eyebrow">For jobbsøkarar</div>
+          <h1 style="font-family:var(--font-body);font-size:clamp(1.8rem,4vw,2.6rem);font-weight:750;letter-spacing:-.03em;line-height:1.1">Lagre jobbar og få varsel når nye kjem</h1>
+          <ul class="perks" style="display:grid;gap:10px;margin:0;padding:0;list-style:none;color:var(--muted)">
+            <li>♥&nbsp; Lagre stillingar du vil sjå nærare på</li>
+            <li>✉&nbsp; Få nye stillingar på e-post for fylka og typane du vel</li>
+            <li>✓&nbsp; Gratis, og du kan slette kontoen når du vil</li>
+          </ul>
+          <p class="muted" style="margin:0;font-size:.9rem">Er du bedrift? <a href="bedrift.html">Logg inn eller lag bedriftskonto her</a>.</p>
+        </div>
+        <div class="panel">
+          <div class="tabs" role="tablist">
+            <button type="button" role="tab" id="tabLogin" aria-selected="true">Logg inn</button>
+            <button type="button" role="tab" id="tabSignup" aria-selected="false">Ny brukar</button>
+          </div>
+          <form id="loginForm">
+            <label for="lEmail">E-post<input id="lEmail" type="email" required autocomplete="email"></label>
+            <label for="lPass">Passord<input id="lPass" type="password" required autocomplete="current-password"></label>
+            <button class="btn" type="submit">Logg inn</button>
+            <div class="status" id="loginStatus" role="status"></div>
+          </form>
+          <form id="signupForm" hidden>
+            <label for="sEmail">E-post<input id="sEmail" type="email" required autocomplete="email"></label>
+            <label for="sPass">Passord <small>(minst 8 teikn)</small><input id="sPass" type="password" required minlength="8" autocomplete="new-password"></label>
+            <label class="check"><input id="sOptIn" type="checkbox" checked> Send meg nye stillingar på e-post (maks éin gong i veka)</label>
+            <p class="muted" style="margin:0;font-size:.82rem">Vi brukar e-posten din berre til innlogging og jobbvarsel. Du kan melde deg av og slette kontoen når som helst.</p>
+            <button class="btn" type="submit">Lag konto</button>
+            <div class="status" id="signupStatus" role="status"></div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="appView" hidden>
+    <div class="wrap" style="display:grid;gap:24px">
+      <div class="section-head" style="margin:0">
+        <div><div class="eyebrow">Min konto</div><h2 id="who">–</h2></div>
+        <button class="btn ghost sm" id="logoutBtn" type="button">Logg ut</button>
+      </div>
+
+      <div class="panel">
+        <div><div class="eyebrow">Lagra</div><h2>Favorittane dine</h2></div>
+        <div id="favList" class="muted">Hentar …</div>
+      </div>
+
+      <div class="panel dark">
+        <div><div class="eyebrow" style="color:inherit;opacity:.7">E-post</div><h2>Jobbvarsel</h2></div>
+        <form id="prefForm">
+          <label class="check"><input id="pOptIn" type="checkbox"> Send meg nye stillingar på e-post</label>
+          <div class="row">
+            <div class="multi" data-all="Heile kysten" data-name="pr">
+              <span class="multi-label" id="prLbl">Fylke</span>
+              <button type="button" class="multi-btn" aria-expanded="false" aria-labelledby="prLbl prVal"><span class="multi-val" id="prVal">Heile kysten</span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 8 5 5 5-5" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
+              <div class="multi-panel" hidden><div class="multi-opts" id="pRegions"></div><div class="multi-foot"><button type="button" class="multi-clear">Nullstill</button><button type="button" class="btn sm multi-done">Ferdig</button></div></div>
+            </div>
+            <div class="multi" data-all="Alle stillingstypar" data-name="pt">
+              <span class="multi-label" id="ptLbl">Stillingstypar</span>
+              <button type="button" class="multi-btn" aria-expanded="false" aria-labelledby="ptLbl ptVal"><span class="multi-val" id="ptVal">Alle stillingstypar</span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 8 5 5 5-5" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
+              <div class="multi-panel" hidden><div class="multi-opts" id="pTypes"></div><div class="multi-foot"><button type="button" class="multi-clear">Nullstill</button><button type="button" class="btn sm multi-done">Ferdig</button></div></div>
+            </div>
+          </div>
+          <div><button class="btn" type="submit">Lagre innstillingar</button></div>
+          <div class="status" id="prefStatus" role="status"></div>
+        </form>
+      </div>
+
+      <p class="muted" style="margin:0;font-size:.88rem">Vil du slette kontoen? Send ein e-post til <span class="mail js-contact-email" style="font-size:.88rem">post@kystjobb.no</span>, så slettar vi han og alt som er lagra.</p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-bottom" style="border:0;padding:0">
+      <span>© <span class="js-year">2026</span> Kystjobb · <span class="mail js-contact-email">post@kystjobb.no</span></span>
+      <a href="index.html#kontakt">Kontakt oss</a>
+    </div>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.js"></script>
+<script src="assets/config.js"></script>
+<script src="assets/common.js"></script>
+<script>
+(function () {
+  const { C, sb, esc, $, $$, logoHtml, fmtDate, setStatus, nbErr, toast, setupMulti } = KJ;
+  let user = null;
+  const nextRaw = new URLSearchParams(location.search).get("next");
+  const next = nextRaw && /^[a-z]+\.html(\?[\w=&%.-]*)?$/i.test(nextRaw) ? nextRaw : null;
+
+  const showTab = (signup) => {
+    $("#tabLogin").setAttribute("aria-selected", String(!signup)); $("#tabSignup").setAttribute("aria-selected", String(signup));
+    $("#loginForm").hidden = signup; $("#signupForm").hidden = !signup;
+  };
+  $("#tabLogin").onclick = () => showTab(false);
+  $("#tabSignup").onclick = () => showTab(true);
+  if (location.hash === "#ny") showTab(true);
+
+  $("#loginForm").addEventListener("submit", async (e) => {
+    e.preventDefault(); const st = $("#loginStatus"); setStatus(st, "Loggar inn …");
+    const { error } = await sb.auth.signInWithPassword({ email: $("#lEmail").value.trim(), password: $("#lPass").value });
+    if (error) setStatus(st, nbErr(error), "err");
+  });
+  $("#signupForm").addEventListener("submit", async (e) => {
+    e.preventDefault(); const st = $("#signupStatus"); setStatus(st, "Lagar konto …");
+    const { data, error } = await sb.auth.signUp({
+      email: $("#sEmail").value.trim(), password: $("#sPass").value,
+      options: { data: { account_type: "seeker", email_opt_in: $("#sOptIn").checked }, emailRedirectTo: location.origin + "/konto.html" }
+    });
+    if (error) return setStatus(st, nbErr(error), "err");
+    if (!data.session) setStatus(st, "Kontoen er laga. Sjekk e-posten din og stadfest, så kan du logge inn.", "ok");
+  });
+  $("#logoutBtn").onclick = () => sb.auth.signOut();
+
+  const multis = setupMulti(document);
+  const fillPicks = (el, items, name) => { el.innerHTML = items.map((v, i) => `<label class="multi-opt" for="${name}${i}"><input type="checkbox" name="${name}" value="${esc(v)}" id="${name}${i}"><span>${esc(v)}</span></label>`).join(""); };
+  fillPicks($("#pRegions"), C.REGIONS, "pr"); fillPicks($("#pTypes"), C.TYPES, "pt");
+  const picked = (name) => $$(`input[name="${name}"]:checked`).map((i) => i.value);
+  const setPicked = (name, vals) => $$(`input[name="${name}"]`).forEach((i) => (i.checked = vals.includes(i.value)));
+
+  async function ensureProfile() {
+    const { data } = await sb.from("profiles").select("*").eq("user_id", user.id).maybeSingle();
+    if (data) return data;
+    const ins = await sb.from("profiles").insert({ user_id: user.id, email: user.email, email_opt_in: !!(user.user_metadata && user.user_metadata.email_opt_in) }).select().single();
+    return ins.data;
+  }
+
+  async function loadFavs() {
+    const { data, error } = await sb.from("favorites").select("job_id, created_at, jobs(id,title,company_name,logo_path,place,region,type,deadline,status)").order("created_at", { ascending: false });
+    const box = $("#favList");
+    if (error) { box.textContent = "Fekk ikkje henta favorittane."; return; }
+    const list = (data || []).filter((f) => f.jobs);
+    if (!list.length) { box.innerHTML = '<div class="empty">Du har ikkje lagra nokon stillingar enno. Trykk på hjartet på ei stilling for å lagre ho. <a href="index.html#stillingar">Sjå ledige stillingar</a></div>'; return; }
+    box.className = "ads";
+    box.innerHTML = list.map(({ jobs: j }) => `
+      <div class="ad-wrap">
+        <a class="ad" href="stilling.html?id=${encodeURIComponent(j.id)}">
+          ${logoHtml(j.company_name, j.logo_path, "ad-logo")}
+          <div class="ad-body">
+            <div class="ad-top"><span class="ad-co">${esc(j.company_name)}</span></div>
+            <h3 class="ad-title">${esc(j.title)}</h3>
+            <div class="ad-meta"><span>${esc(j.place)}, ${esc(j.region)}</span><span>Frist: ${j.deadline ? fmtDate(j.deadline) : "Snarast"}</span></div>
+          </div>
+        </a>
+        <button class="fav on" type="button" data-fav="${j.id}" aria-pressed="true" aria-label="Fjern frå favorittar">${KJ.heart}</button>
+      </div>`).join("");
+  }
+  $("#favList").addEventListener("click", async (e) => {
+    const b = e.target.closest("[data-fav]"); if (!b) return;
+    await sb.from("favorites").delete().eq("job_id", b.dataset.fav);
+    toast("Fjerna frå favorittar"); loadFavs();
+  });
+
+  $("#prefForm").addEventListener("submit", async (e) => {
+    e.preventDefault(); const st = $("#prefStatus"); setStatus(st, "Lagrar …");
+    const { error } = await sb.from("profiles").update({ email_opt_in: $("#pOptIn").checked, regions: picked("pr"), types: picked("pt"), updated_at: new Date().toISOString() }).eq("user_id", user.id);
+    setStatus(st, error ? "Fekk ikkje lagra. Prøv igjen." : ($("#pOptIn").checked ? "Lagra. Du får nye stillingar på e-post." : "Lagra. Du får ikkje e-post frå oss."), error ? "err" : "ok");
+  });
+
+  async function route(session) {
+    user = session ? session.user : null;
+    $("#authView").hidden = !!user; $("#appView").hidden = !user;
+    const ll = $("#loginLink"); if (ll) ll.hidden = !!user;
+    if (!user) return;
+    if (user.user_metadata && user.user_metadata.company_name && user.user_metadata.account_type !== "seeker") { location.replace("bedrift.html"); return; }
+    if (next) { location.replace(next); return; }
+    $("#who").textContent = user.email;
+    const prof = await ensureProfile();
+    if (prof) { $("#pOptIn").checked = prof.email_opt_in; setPicked("pr", prof.regions || []); setPicked("pt", prof.types || []); multis.forEach((m) => m.update()); }
+    loadFavs();
+  }
+  sb.auth.onAuthStateChange((_ev, session) => setTimeout(() => route(session), 0));
+})();
+</script>
+</body>
+</html>
