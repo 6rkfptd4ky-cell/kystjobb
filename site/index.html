@@ -51,7 +51,7 @@
 </nav>
 
 <div class="hero">
-  <div class="glow" aria-hidden="true"><span class="g1"></span><span class="g2"></span><span class="g3"></span></div>
+  <div class="hero-bg" aria-hidden="true"><div class="glow"><span class="g1"></span><span class="g2"></span><span class="g3"></span></div></div>
   <div class="wrap">
     <div class="hero-kicker"><span class="dot"></span>Nye stillingar i havbruk og fiskeri kvar veke</div>
     <h1>Finn jobben din <em>langs kysten</em></h1>
@@ -67,6 +67,11 @@
         <span class="multi-label sr" id="ftLbl">Stillingstype</span>
         <button type="button" class="multi-btn" aria-expanded="false" aria-labelledby="ftLbl ftVal"><span class="multi-val" id="ftVal">Alle typar</span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 8 5 5 5-5" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
         <div class="multi-panel" hidden><div class="multi-opts" id="fTypes"></div><div class="multi-foot"><button type="button" class="multi-clear">Nullstill</button><button type="button" class="btn sm multi-done">Ferdig</button></div></div>
+      </div>
+      <div class="multi" data-all="Alle tilsetjingar" data-name="fe">
+        <span class="multi-label sr" id="feLbl">Tilsetjing</span>
+        <button type="button" class="multi-btn" aria-expanded="false" aria-labelledby="feLbl feVal"><span class="multi-val" id="feVal">Alle tilsetjingar</span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 8 5 5 5-5" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
+        <div class="multi-panel" hidden><div class="multi-opts" id="fEmps"></div><div class="multi-foot"><button type="button" class="multi-clear">Nullstill</button><button type="button" class="btn sm multi-done">Ferdig</button></div></div>
       </div>
       <button class="btn" type="submit">Finn jobb</button>
     </form>
@@ -182,7 +187,7 @@
   const { C, sb, esc, $, logoHtml, fmtDate, agoText, daysAgo, fillSelect, setStatus } = KJ;
   const pickBoxes = (el, items, name) => { el.innerHTML = items.map((v, i) => `<label class="multi-opt" for="${name}${i}"><input type="checkbox" name="${name}" value="${esc(v)}" id="${name}${i}"><span>${esc(v)}</span></label>`).join(""); };
   pickBoxes($("#aRegions"), C.REGIONS, "ar"); pickBoxes($("#aTypes"), C.TYPES, "at");
-  pickBoxes($("#fRegions"), C.REGIONS, "fr"); pickBoxes($("#fTypes"), C.TYPES, "ft");
+  pickBoxes($("#fRegions"), C.REGIONS, "fr"); pickBoxes($("#fTypes"), C.TYPES, "ft"); pickBoxes($("#fEmps"), C.EMPLOYMENT, "fe");
   const picked = (name) => [...document.querySelectorAll(`input[name="${name}"]:checked`)].map((i) => i.value);
   // Nedtrekksboks med avkryssing
   const multis = [...document.querySelectorAll(".multi")];
@@ -203,7 +208,10 @@
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeAll(); });
   $("#featPrice").textContent = C.FEATURED_PRICE;
 
-  const state = { q: "", regions: [], types: [] };
+  const state = { q: "", regions: [], types: [], emps: [] };
+  // Lærling og sommarjobb blir òg funne på tittelen, sidan NAV ikkje alltid merkjer dei
+  const EMP_WORDS = { "Lærling": /lærling|lærekandidat/i, "Sommarjobb": /sommer|sommar/i, "Sesong": /sesong/i, "Vikariat": /vikar/i };
+  const empMatch = (j) => state.emps.some((e) => j.employment === e || (EMP_WORDS[e] && EMP_WORDS[e].test(j.title || "")));
   let JOBS = [];
 
   function applyHtml(j) {
@@ -219,6 +227,7 @@
     const list = JOBS.filter((j) =>
       (!state.regions.length || state.regions.includes(j.region)) &&
       (!state.types.length || state.types.includes(j.type)) &&
+      (!state.emps.length || empMatch(j)) &&
       (!q || [j.title, j.company_name, j.place, j.region, j.type, j.turnus, j.employment].join(" ").toLowerCase().includes(q)));
     $("#count").textContent = list.length + (list.length === 1 ? " stilling" : " stillingar");
     const box = $("#jobs");
@@ -261,7 +270,7 @@
 
   $("#searchForm").addEventListener("submit", (e) => { e.preventDefault(); state.q = $("#q").value; syncFilters(); closeAll(); render(); document.getElementById("stillingar").scrollIntoView(); });
   $("#q").addEventListener("input", (e) => { state.q = e.target.value; render(); });
-  function syncFilters() { state.regions = picked("fr"); state.types = picked("ft"); }
+  function syncFilters() { state.regions = picked("fr"); state.types = picked("ft"); state.emps = picked("fe"); }
   ["#fRegions", "#fTypes"].forEach((id) => $(id).addEventListener("change", () => { syncFilters(); render(); }));
   document.querySelectorAll('.search .multi-clear').forEach((b) => b.addEventListener("click", () => { syncFilters(); render(); }));
 

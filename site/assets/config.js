@@ -7,5 +7,5 @@ window.KJ_CONFIG = {
   FEATURED_PRICE: "1 990 kr",
   REGIONS: ["Finnmark", "Troms", "Nordland", "Trøndelag", "Møre og Romsdal", "Vestland", "Rogaland", "Agder"],
   TYPES: ["Driftsoperatør", "Røktar", "Brønnbåt", "Servicefartøy", "Fôrbåt", "Slakteri og prosessering", "Settefisk", "Fiskeri og mannskap", "Teknisk og vedlikehald", "Leiing og fag"],
-  EMPLOYMENT: ["Fast", "Vikariat", "Sesong", "Lærling", "Deltid"]
+  EMPLOYMENT: ["Fast", "Vikariat", "Sesong", "Lærling", "Sommarjobb", "Deltid"]
 };
