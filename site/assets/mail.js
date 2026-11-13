@@ -69,7 +69,7 @@
     <tr><td style="border-top:1px solid #1F3346;padding:22px 4px 0 4px;font-size:13px;line-height:1.6;color:#7D8E9C;" align="center">
       Du får denne e-posten fordi du har meldt deg på jobbvarsel på <a href="${SITE}" style="color:#9FB0BE;">kystjobb.no</a>.<br>
       Spørsmål? Skriv til <a href="mailto:post@kystjobb.no" style="color:#9FB0BE;">post@kystjobb.no</a><br>
-      <a href="{{ unsubscribe }}" style="color:#9FB0BE;">Meld deg av</a>
+      <a href="${esc(opts.unsubUrl || "{{ unsubscribe }}")}" style="color:#9FB0BE;">Meld deg av</a>
     </td></tr>
   </table>
 </td></tr></table>

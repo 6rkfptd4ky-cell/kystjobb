@@ -230,3 +230,8 @@ language sql stable security definer set search_path = public as $$
   where j.created_by = auth.uid() or public.is_admin();
 $$;
 grant execute on function public.job_stats() to authenticated;
+
+-- ---------- Automatisk jobbvarsel (Edge Function «jobbvarsel») ----------
+alter table public.jobs add column if not exists notified_at timestamptz;
+alter table public.alerts add column if not exists unsub_token uuid not null default gen_random_uuid();
+create unique index if not exists alerts_unsub_idx on public.alerts (unsub_token);
