@@ -100,7 +100,21 @@
         <div class="panel">
           <div class="section-head" style="margin:0">
             <div><div class="eyebrow">Påmelde</div><h2>Jobbvarsel</h2></div>
-            <button class="btn ghost sm" id="csvBtn" type="button">Last ned CSV til Brevo</button>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button class="btn sm" id="mailBtn" type="button">Lag e-post</button>
+              <button class="btn ghost sm" id="csvBtn" type="button">Last ned CSV til Brevo</button>
+            </div>
+          </div>
+          <div id="mailBox" hidden style="display:grid;gap:12px;margin:18px 0">
+            <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+              <label style="display:flex;gap:8px;align-items:center;font-size:.9rem"><input type="checkbox" id="mailNew" checked> Berre stillingar lagt ut siste 7 dagar</label>
+              <span class="bar-space" style="flex:1"></span>
+              <button class="btn ghost sm" id="mailCopy" type="button">Kopier HTML</button>
+              <button class="btn ghost sm" id="mailDl" type="button">Last ned .html</button>
+            </div>
+            <p class="muted" id="mailInfo" style="margin:0;font-size:.88rem"></p>
+            <iframe id="mailPrev" title="Førehandsvising av e-posten" style="width:100%;height:720px;border:1px solid var(--line);border-radius:14px;background:#060C13"></iframe>
+            <p class="muted" style="margin:0;font-size:.85rem">I Brevo: Kampanjar → Opprett → «Lim inn koden din» (Paste your code). Lim inn HTML-en, vel lista med jobbvarsel og send. Avmeldingslenka fyller Brevo inn sjølv.</p>
           </div>
           <div id="alertList" class="table-wrap"></div>
         </div>
@@ -112,6 +126,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.js"></script>
 <script src="assets/config.js"></script>
 <script src="assets/common.js"></script>
+<script src="assets/mail.js"></script>
 <script>
 (function () {
   const { C, sb, esc, $, $$, logoHtml, fmtDate, agoText, fillSelect, setStatus, uploadLogo, nbErr, toast } = KJ;
@@ -239,6 +254,39 @@
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob(["﻿" + csv], { type: "text/csv;charset=utf-8" }));
     a.download = `kystjobb-jobbvarsel-${new Date().toISOString().slice(0, 10)}.csv`; a.click();
+  };
+
+  let MAIL_HTML = "";
+  async function makeMail() {
+    const today = new Date().toISOString().slice(0, 10);
+    const { data, error } = await sb.from("jobs").select("id,title,company_name,place,region,type,deadline,created_at,featured")
+      .eq("status", "approved").or(`deadline.is.null,deadline.gte.${today}`)
+      .order("featured", { ascending: false }).order("created_at", { ascending: false }).limit(60);
+    if (error) return toast("Fekk ikkje henta stillingar.", "err");
+    const week = Date.now() - 7 * 864e5;
+    let jobs = $("#mailNew").checked ? data.filter((j) => new Date(j.created_at).getTime() >= week) : data;
+    jobs = jobs.slice(0, 12);
+    $("#mailBox").hidden = false;
+    if (!jobs.length) {
+      MAIL_HTML = ""; $("#mailPrev").srcdoc = "";
+      $("#mailInfo").textContent = "Ingen nye stillingar siste 7 dagar. Ta bort haken for å ta med alle opne stillingar.";
+      return;
+    }
+    MAIL_HTML = KJMail.buildMail(jobs);
+    $("#mailPrev").srcdoc = MAIL_HTML;
+    $("#mailInfo").textContent = `${jobs.length} stillingar i e-posten (maks 12). Utgåtte stillingar er tekne bort.`;
+  }
+  $("#mailBtn").onclick = makeMail;
+  $("#mailNew").onchange = makeMail;
+  $("#mailCopy").onclick = async () => {
+    if (!MAIL_HTML) return;
+    try { await navigator.clipboard.writeText(MAIL_HTML); toast("HTML-en er kopiert"); } catch (e) { toast("Bruk «Last ned .html» i staden", "err"); }
+  };
+  $("#mailDl").onclick = () => {
+    if (!MAIL_HTML) return;
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([MAIL_HTML], { type: "text/html;charset=utf-8" }));
+    a.download = `kystjobb-jobbvarsel-${new Date().toISOString().slice(0, 10)}.html`; a.click();
   };
 
   async function route(session) {
