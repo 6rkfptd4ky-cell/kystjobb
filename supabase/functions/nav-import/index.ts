@@ -5,7 +5,7 @@
 //
 // Kvar køyring held fram der førre slutta (lagra i tabellen nav_state), går gjennom
 // nye feed-sider, legg inn relevante stillingar og fjernar dei NAV har markert som INACTIVE.
-// Kall med ?dry=1 for å teste utan å skrive noko.
+// Kall med ?dry=1 for å teste utan å skrive noko. Cron bør kalle med ?bg=1 (sjå nedst).
 
 import { createClient } from "jsr:@supabase/supabase-js@2";
 
@@ -84,7 +84,7 @@ function parseDate(v) {
   return null;
 }
 
-Deno.serve(async (req) => {
+async function run(req) {
   const url = new URL(req.url);
   const dry = url.searchParams.get("dry") === "1";
   const token = Deno.env.get("NAV_FEED_TOKEN");
@@ -194,4 +194,15 @@ Deno.serve(async (req) => {
 
   if (!dry) await db.from("nav_state").upsert({ id: 1, next_url: pageUrl || lastUrl, updated_at: new Date().toISOString() });
   return Response.json({ dry, capped, ...stats, next_url: pageUrl || lastUrl });
+}
+
+// Med ?bg=1 svarar funksjonen med ein gong og køyrer importen vidare i bakgrunnen.
+// Det trengst for Cron, som gir opp etter nokre sekund, medan importen kan ta lengre tid.
+Deno.serve((req) => {
+  const url = new URL(req.url);
+  if (url.searchParams.get("bg") === "1" && typeof EdgeRuntime !== "undefined") {
+    EdgeRuntime.waitUntil(run(req).then((r) => r.text()).then((t) => console.log("nav-import", t)).catch((e) => console.error("nav-import feila", e)));
+    return Response.json({ started: true }, { status: 202 });
+  }
+  return run(req);
 });
