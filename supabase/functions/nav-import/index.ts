@@ -30,7 +30,9 @@ const STRONG = [
 ];
 const EMPLOYER_HINTS = ["laks", "salmon", "havbruk", "fjordbruk", "fiskeoppdrett", "aqua", "seafood", "sjømat", "smolt", "fisk", "marine", "akva", "mowi", "salmar", "lerøy", "cermaq", "grieg", "nordlaks", "kvarøy", "ode as", "brønnbåt", "sølvtrans"];
 // Offentlege og andre bransjar som ofte gir falske treff på stadnamn (t.d. «Laksvatn»).
-const EXCLUDE_EMPLOYER = ["kommune", "fylkeskommune", "helse", "sjukehus", "sykehus", "barnehage", "skule", "skole"];
+const EXCLUDE_EMPLOYER = ["kommune", "fylkeskommune", "helse", "sjukehus", "sykehus", "barnehage", "skule", "skole", "fiskeridirektoratet", "direktorat", "departement"];
+// Stillingar som ikkje er operative havbruks-/fiskerijobbar. Sjekkast berre mot tittelen.
+const EXCLUDE_TITLE = ["jurist", "advokat", "hr-rådgiv", "hr rådgiv", "hr-konsulent", "hr-sjef", "hr-leiar", "hr-leder", "salgs", "sals", "selger", "seljar", "eksportkonsulent", "key account", "regnskap", "rekneskap", "controller", "økonomi", "kommunikasjon", "marknad", "markedsfør"];
 const EXCLUDE = ["fiskehandlar i butikk", "sjåfør buss", "barnehage", "sjukepleiar", "sykepleier", "lærar", "lærer"];
 
 const norm = (s) => String(s || "").toLowerCase();
@@ -94,6 +96,13 @@ async function run(req) {
   const headers = { Authorization: `Bearer ${token}`, Accept: "application/json" };
   const stats = { pages: 0, items: 0, candidates: 0, inserted: 0, updated: 0, removed: 0, skipped: 0, errors: [], examples: [] };
 
+  // Rydd bort NAV-stillingar som ligg ute men ikkje passar filtera (t.d. etter at filtera er endra).
+  if (!dry) {
+    const { data: live } = await db.from("jobs").select("id,title,company_name").eq("source", "nav").eq("status", "approved");
+    const bad = (live || []).filter((j) => hasAny(norm(j.title), EXCLUDE_TITLE) || hasAny(norm(j.company_name), EXCLUDE_EMPLOYER)).map((j) => j.id);
+    if (bad.length) { await db.from("jobs").update({ status: "rejected" }).in("id", bad); stats.removed += bad.length; }
+  }
+
   const { data: st } = await db.from("nav_state").select("*").eq("id", 1).maybeSingle();
   let pageUrl = st && st.next_url ? st.next_url : "/api/v1/feed";
   const firstHeaders = { ...headers };
@@ -151,7 +160,7 @@ async function run(req) {
       const cats = [...(ad.categoryList || []).map((c) => c.name), ...(ad.occupationCategories || []).flatMap((c) => [c.level1, c.level2])].join(" ");
       const desc = stripHtml(ad.description);
       const full = norm(`${ad.title} ${employer} ${cats} ${desc.slice(0, 1500)}`);
-      if (!hasAny(full, STRONG) || hasAny(full, EXCLUDE) || hasAny(norm(employer), EXCLUDE_EMPLOYER)) { stats.skipped++; await markSeen(); continue; }
+      if (!hasAny(full, STRONG) || hasAny(full, EXCLUDE) || hasAny(norm(employer), EXCLUDE_EMPLOYER) || hasAny(norm(ad.title || fe.title || item.title), EXCLUDE_TITLE)) { stats.skipped++; await markSeen(); continue; }
 
       const navLink = `https://arbeidsplassen.nav.no/stillinger/stilling/${uuid}`;
       const row = {
@@ -176,7 +185,9 @@ async function run(req) {
 
       const { data: existing } = await db.from("jobs").select("id").eq("nav_uuid", uuid).maybeSingle();
       if (existing) {
-        const { error } = await db.from("jobs").update(row).eq("id", existing.id);
+        // Ikkje overskriv status, så stillingar admin har avvist blir verande avviste.
+        const { status: _s, ...upd } = row;
+        const { error } = await db.from("jobs").update(upd).eq("id", existing.id);
         error ? stats.errors.push(error.message) : stats.updated++;
       } else {
         const { error } = await db.from("jobs").insert(row);
