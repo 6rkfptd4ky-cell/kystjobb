@@ -60,7 +60,8 @@
           <p class="muted" style="margin:0;max-width:52ch">Lag ein gratis bedriftskonto, last opp logoen og legg ut stillingar. Alle annonsar blir sjekka før dei går ut, vanlegvis same dag.</p>
           <div class="plans" style="max-width:420px">
             <div class="plan"><span class="eyebrow">Basis</span><b>0 kr</b><small class="muted">Ligg ute til fristen</small></div>
-            <div class="plan pick"><span class="eyebrow">Framheva</span><b class="js-price">1 990 kr</b><small>Øvst i lista og i jobbvarselet</small></div>
+            <div class="plan pick"><span class="eyebrow">Framheva</span><b class="js-price">1 990 kr</b><small>14 dagar øvst. Berre 3 plassar, elles kø.</small></div>
+            <div class="plan pick top"><span class="eyebrow">Toppplass</span><b class="js-top">2 990 kr</b><small>Øvst av alle med ein gong. 1 plass.</small></div>
           </div>
         </div>
         <div class="panel">
@@ -131,7 +132,13 @@
             <label for="jUrl">Lenke til søknad <small>(valfritt)</small><input id="jUrl" type="url" placeholder="https://"></label>
             <label for="jMail">Eller søknad på e-post<input id="jMail" type="email"></label>
           </div>
-          <label class="check"><input id="jFeatured" type="checkbox"> Eg ønskjer Framheva (<span class="js-price">1 990 kr</span>). Vi tek kontakt om faktura.</label>
+          <fieldset class="feat-pick">
+            <legend>Synlegheit</legend>
+            <label class="check"><input type="radio" name="jFeat" value="" checked> Basis, gratis</label>
+            <label class="check"><input type="radio" name="jFeat" value="standard"> Framheva i 14 dagar (<span class="js-price">1 990 kr</span>). Berre 3 plassar, elles står du i kø.</label>
+            <label class="check"><input type="radio" name="jFeat" value="top"> Toppplass med ein gong i 14 dagar (<span class="js-top">2 990 kr</span>). Øvst av alle.</label>
+            <small class="muted">Vi tek kontakt om faktura før framhevinga startar.</small>
+          </fieldset>
           <div><button class="btn" type="submit">Send inn stilling</button></div>
           <div class="status" id="jobStatus" role="status"></div>
         </form>
@@ -162,6 +169,7 @@
   const { C, sb, esc, $, $$, logoHtml, fmtDate, fillSelect, setStatus, uploadLogo, nbErr, toast } = KJ;
   fillSelect($("#jType"), C.TYPES); fillSelect($("#jRegion"), C.REGIONS); fillSelect($("#jEmp"), C.EMPLOYMENT);
   $$(".js-price").forEach((el) => (el.textContent = C.FEATURED_PRICE));
+  $$(".js-top").forEach((el) => (el.textContent = C.TOP_PRICE));
   let company = null, user = null;
   const STATUS = { pending: "Til godkjenning", approved: "Publisert", rejected: "Avvist" };
 
@@ -226,12 +234,12 @@
     e.preventDefault(); const st = $("#jobStatus");
     if (!$("#jUrl").value.trim() && !$("#jMail").value.trim()) return setStatus(st, "Legg inn anten ei lenke til søknad eller ei e-postadresse for søknad.", "err");
     setStatus(st, "Sender …");
-    const wantsFeatured = $("#jFeatured").checked;
+    const featTier = (document.querySelector('input[name="jFeat"]:checked') || {}).value || "";
     const row = {
       company_id: company.id, company_name: company.name, logo_path: company.logo_path,
       title: $("#jTitle").value.trim(), type: $("#jType").value, place: $("#jPlace").value.trim(), region: $("#jRegion").value,
       employment: $("#jEmp").value || null, turnus: $("#jTurnus").value.trim() || null, deadline: $("#jDeadline").value || null,
-      description: $("#jDesc").value.trim(), featured_requested: wantsFeatured,
+      description: $("#jDesc").value.trim(), featured_requested: !!featTier, featured_request_tier: featTier || null,
       apply_url: $("#jUrl").value.trim() || null, apply_email: $("#jMail").value.trim() || null,
       source: "bedrift", created_by: user.id
     };
@@ -242,7 +250,7 @@
   });
 
   async function loadMyJobs() {
-    const { data, error } = await sb.from("jobs").select("id,title,place,region,status,deadline,created_at,featured").eq("created_by", user.id).order("created_at", { ascending: false });
+    const { data, error } = await sb.from("jobs").select("id,title,place,region,status,deadline,created_at,featured,featured_tier,featured_until").eq("created_by", user.id).order("created_at", { ascending: false });
     const box = $("#myJobs");
     if (error) { box.textContent = "Fekk ikkje henta stillingane."; return; }
     if (!data.length) { box.innerHTML = '<div class="empty">Du har ikkje lagt ut nokon stillingar enno. Bruk skjemaet over for å legge ut den første.</div>'; return; }
@@ -253,7 +261,7 @@
     box.className = "";
     box.innerHTML = `<div class="statrow"><div class="stat"><b>${tv}</b><span>visningar totalt</span></div><div class="stat"><b>${tf}</b><span>har lagra stillingane</span></div><div class="stat"><b>${data.filter((j) => j.status === "approved").length}</b><span>publiserte stillingar</span></div></div>
     <div class="table-wrap"><table><thead><tr><th>Stilling</th><th>Stad</th><th>Frist</th><th>Status</th><th class="num">Visningar</th><th class="num">Lagra</th><th></th></tr></thead><tbody>${data.map((j) => `
-      <tr><td><b>${j.status === "approved" ? `<a href="stilling.html?id=${encodeURIComponent(j.id)}">${esc(j.title)}</a>` : esc(j.title)}</b>${j.featured ? ' <span class="tag hot">Framheva</span>' : ""}</td><td>${esc(j.place)}, ${esc(j.region)}</td>
+      <tr><td><b>${j.status === "approved" ? `<a href="stilling.html?id=${encodeURIComponent(j.id)}">${esc(j.title)}</a>` : esc(j.title)}</b>${j.featured ? ` <span class="tag hot">${j.featured_tier === "top" ? "Topp" : "Framheva"}${j.featured_until ? " til " + fmtDate(j.featured_until.slice(0, 10)) : ""}</span>` : ""}</td><td>${esc(j.place)}, ${esc(j.region)}</td>
       <td>${j.deadline ? fmtDate(j.deadline) : "–"}</td><td><span class="tag ${j.status}">${STATUS[j.status]}</span></td>
       <td class="num">${(S.get(j.id) || {}).views || 0}</td><td class="num">${(S.get(j.id) || {}).favorites || 0}</td>
       <td><button class="btn bad sm" type="button" data-del="${j.id}">Slett</button></td></tr>`).join("")}</tbody></table></div>

@@ -124,7 +124,8 @@
         <p>Nå folk som berre ser etter jobb i havbruk og fiskeri. Lag ein bedriftskonto, last opp logoen og legg ut stillinga på nokre minutt. Dei første bedriftene legg ut gratis.</p>
         <div class="plans">
           <div class="plan"><span class="eyebrow">Basis</span><b>0 kr</b><small class="muted">Annonsen ligg ute til søknadsfristen</small></div>
-          <div class="plan pick"><span class="eyebrow">Framheva</span><b id="featPrice">1 990 kr</b><small>Øvst i lista og med i jobbvarselet</small></div>
+          <div class="plan pick"><span class="eyebrow">Framheva</span><b id="featPrice">1 990 kr</b><small>14 dagar øvst i lista og i jobbvarselet. Berre 3 plassar.</small></div>
+          <div class="plan pick top"><span class="eyebrow">Toppplass</span><b id="topPrice">2 990 kr</b><small>Øvst av alle i 14 dagar, med ein gong. Berre 1 plass.</small></div>
         </div>
         <div><a class="btn" href="bedrift.html">Lag bedriftskonto</a></div>
       </div>
@@ -206,7 +207,7 @@
   });
   document.addEventListener("click", (e) => { if (!e.target.closest(".multi")) closeAll(); });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeAll(); });
-  $("#featPrice").textContent = C.FEATURED_PRICE;
+  $("#featPrice").textContent = C.FEATURED_PRICE; $("#topPrice").textContent = C.TOP_PRICE;
 
   const state = { q: "", regions: [], types: [], emps: [] };
   // Lærling og sommarjobb blir òg funne på tittelen, sidan NAV ikkje alltid merkjer dei
@@ -235,10 +236,10 @@
     if (!list.length) { box.innerHTML = '<div class="empty">Ingen stillingar passar søket. Prøv eit anna fylke eller ein annan stillingstype.</div>'; return; }
     box.innerHTML = list.map((j, i) => `
       <div class="ad-wrap" data-reveal style="--d:${(i % 3) * 90}ms">
-        <a class="ad${j.featured ? " featured" : ""}" href="stilling.html?id=${encodeURIComponent(j.id)}">
+        <a class="ad${j.featured ? " featured" : ""}${j.featured && j.featured_tier === "top" ? " top" : ""}" href="stilling.html?id=${encodeURIComponent(j.id)}">
           ${logoHtml(j.company_name, j.logo_path, "ad-logo")}
           <div class="ad-body">
-            <div class="ad-top"><span class="ad-co">${esc(j.company_name)}</span>${j.featured ? '<span class="tag hot">Framheva</span>' : ""}</div>
+            <div class="ad-top"><span class="ad-co">${esc(j.company_name)}</span>${j.featured ? `<span class="tag hot">${j.featured_tier === "top" ? "Topp" : "Framheva"}</span>` : ""}</div>
             <h3 class="ad-title">${esc(j.title)}</h3>
             <div class="ad-meta">
               <span>${esc(j.place)}, ${esc(j.region)}</span>
@@ -255,10 +256,11 @@
   async function load() {
     const today = new Date().toISOString().slice(0, 10);
     const { data, error } = await sb.from("jobs")
-      .select("id,title,company_name,logo_path,place,region,type,employment,turnus,deadline,description,apply_url,apply_email,source,source_url,featured,created_at")
+      .select("id,title,company_name,logo_path,place,region,type,employment,turnus,deadline,description,apply_url,apply_email,source,source_url,featured,featured_tier,created_at")
       .eq("status", "approved")
       .or(`deadline.is.null,deadline.gte.${today}`)
       .order("featured", { ascending: false })
+      .order("featured_tier", { ascending: false, nullsFirst: false })
       .order("created_at", { ascending: false })
       .limit(500);
     if (error) { $("#jobs").innerHTML = '<div class="empty">Fekk ikkje henta stillingane. Last sida på nytt om litt.</div>'; console.error(error); return; }

@@ -105,7 +105,7 @@
               <h1>${esc(j.title)}</h1>
             </div>
           </div>
-          ${j.featured ? '<div><span class="tag hot">Framheva</span></div>' : ""}
+          ${j.featured ? `<div><span class="tag hot">${j.featured_tier === "top" ? "Topp" : "Framheva"}</span></div>` : ""}
           ${j.description ? `<div class="adpage-desc">${esc(j.description)}</div>` : ""}
           <p class="muted" style="margin:0;font-size:.88rem">Lagt ut ${agoText(j.created_at).toLowerCase()}${j.source === "nav" && j.source_url ? ` · <a href="${esc(j.source_url)}" target="_blank" rel="noopener">Kjelde: NAV</a>` : ""}</p>
         </article>

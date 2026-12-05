@@ -379,3 +379,11 @@ body.no-scroll { overflow: hidden; }
 .stat b { font-size: 1.6rem; font-weight: 750; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
 .stat span { color: var(--muted); font-size: .85rem; }
 th.num, td.num { text-align: right; font-variant-numeric: tabular-nums; }
+
+/* Framheving: 3 vanlege plassar + 1 toppplass */
+.feat-pick { border: 1px solid var(--line); border-radius: 12px; padding: 14px; display: grid; gap: 8px; margin: 0; }
+.feat-pick legend { font-weight: 600; font-size: .9rem; padding: 0 4px; }
+.feat-pick .check { align-items: flex-start; }
+.feat-pick .check input { margin-top: 3px; flex: none; }
+.plan.top { border-color: rgba(233,176,78,.75); background: linear-gradient(160deg, rgba(233,176,78,.14), transparent 70%); }
+.ad.top { border-color: #E9B04E; box-shadow: 0 0 0 1px rgba(233,176,78,.55), 0 10px 30px -12px rgba(233,176,78,.35); background: linear-gradient(160deg, rgba(233,176,78,.14), var(--surface) 60%); }

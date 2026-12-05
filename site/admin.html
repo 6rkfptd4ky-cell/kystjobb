@@ -160,19 +160,31 @@
     </div>`;
   }
 
+  function featTags(j) {
+    const until = j.featured_until ? " til " + fmtDate(j.featured_until.slice(0, 10)) : "";
+    if (j.featured) return `<span class="tag hot">${j.featured_tier === "top" ? "Toppplass" : "Framheva"}${until}</span>`;
+    if (j.featured_queued_at) return '<span class="tag">I kø for framheving</span>';
+    if (j.featured_requested) return `<span class="tag hot">Vil ha ${j.featured_request_tier === "top" ? "toppplass" : "framheva"}</span>`;
+    return "";
+  }
+
   function jobCard(j, mode) {
     const btns = mode === "pending"
       ? `<button class="btn ok sm" data-act="approve" data-id="${j.id}">Godkjenn</button>
-         <button class="btn sm" data-act="approveFeat" data-id="${j.id}">Godkjenn som framheva</button>
+         <button class="btn sm" data-act="approveFeat" data-id="${j.id}">Godkjenn + framhev</button>
+         <button class="btn sm" data-act="approveTop" data-id="${j.id}">Godkjenn + toppplass</button>
          <button class="btn bad sm" data-act="reject" data-id="${j.id}">Avvis</button>`
-      : `<button class="btn ghost sm" data-act="toggleFeat" data-id="${j.id}" data-f="${j.featured}">${j.featured ? "Fjern framheving" : "Framhev"}</button>
+      : `${j.featured || j.featured_queued_at
+            ? `<button class="btn ghost sm" data-act="unfeat" data-id="${j.id}">${j.featured ? "Fjern framheving" : "Ta ut av køen"}</button>`
+            : `<button class="btn ghost sm" data-act="feat" data-id="${j.id}">Framhev 14 d</button>
+               <button class="btn ghost sm" data-act="top" data-id="${j.id}">Toppplass 14 d</button>`}
          <button class="btn ghost sm" data-act="unpublish" data-id="${j.id}">Avpubliser</button>
          <button class="btn bad sm" data-act="delete" data-id="${j.id}">Slett</button>`;
     return `<details class="job${j.featured ? " featured" : ""}">
       <summary>
         ${logoHtml(j.company_name, j.logo_path)}
         <div><h3>${esc(j.title)}</h3><div class="co">${esc(j.company_name)}</div></div>
-        <div class="side"><div class="tags">${j.featured_requested && !j.featured ? '<span class="tag hot">Vil ha framheva</span>' : ""}${j.featured ? '<span class="tag hot">Framheva</span>' : ""}<span class="tag">${esc(j.source)}</span></div>
+        <div class="side"><div class="tags">${featTags(j)}<span class="tag">${esc(j.source)}</span></div>
           <span class="frist">${j.deadline ? "Frist " + fmtDate(j.deadline) : "Ingen frist"}</span>${mode === "approved" ? `<span class="frist">👁 ${(STATS.get(j.id) || {}).views || 0} · ♥ ${(STATS.get(j.id) || {}).favorites || 0}</span>` : ""}</div>
         <div class="meta"><span>${esc(j.place)}, ${esc(j.region)}</span><span>${esc(j.type)}</span><span>Lagt inn ${agoText(j.created_at).toLowerCase()}</span></div>
       </summary>
@@ -186,6 +198,7 @@
   }
 
   async function loadJobs() {
+    await sb.rpc("refresh_featured");
     const { data, error } = await sb.from("jobs").select("*, companies(name, org_number, contact_email, website)").in("status", ["pending", "approved"]).order("created_at", { ascending: false });
     if (error) return toast("Fekk ikkje henta stillingar: " + nbErr(error), "err");
     const st = await sb.rpc("job_stats");
@@ -200,12 +213,23 @@
     const b = e.target.closest("[data-act]"); if (!b) return;
     const id = b.dataset.id, act = b.dataset.act;
     if (act === "delete" && b.dataset.armed !== "1") { b.dataset.armed = "1"; b.textContent = "Trykk igjen for å slette"; setTimeout(() => { b.dataset.armed = ""; b.textContent = "Slett"; }, 4000); return; }
+    if (["approveFeat", "approveTop", "feat", "top", "unfeat"].includes(act)) {
+      b.disabled = true;
+      if (act === "approveFeat" || act === "approveTop") {
+        const { error } = await sb.from("jobs").update({ status: "approved" }).eq("id", id);
+        if (error) { b.disabled = false; return toast("Feil: " + nbErr(error), "err"); }
+      }
+      const tier = { approveFeat: "standard", feat: "standard", approveTop: "top", top: "top", unfeat: "none" }[act];
+      const { data: msg, error } = await sb.rpc("feature_job", { p_job: id, p_tier: tier });
+      b.disabled = false;
+      if (error) return toast("Feil: " + nbErr(error), "err");
+      toast(msg || "Oppdatert");
+      return loadJobs();
+    }
     let q;
     if (act === "approve") q = sb.from("jobs").update({ status: "approved" }).eq("id", id);
-    if (act === "approveFeat") q = sb.from("jobs").update({ status: "approved", featured: true }).eq("id", id);
     if (act === "reject") q = sb.from("jobs").update({ status: "rejected" }).eq("id", id);
     if (act === "unpublish") q = sb.from("jobs").update({ status: "rejected" }).eq("id", id);
-    if (act === "toggleFeat") q = sb.from("jobs").update({ featured: b.dataset.f !== "true" }).eq("id", id);
     if (act === "delete") q = sb.from("jobs").delete().eq("id", id);
     if (act === "delAlert") q = sb.from("alerts").delete().eq("id", id);
     if (!q) return;
@@ -226,11 +250,14 @@
         title: $("#aTitle").value.trim(), type: $("#aType").value, place: $("#aPlace").value.trim(), region: $("#aRegion").value,
         employment: $("#aEmp").value || null, turnus: $("#aTurnus").value.trim() || null, deadline: $("#aDeadline").value || null,
         description: $("#aDesc").value.trim() || null, apply_url: $("#aUrl").value.trim() || null, apply_email: $("#aMail").value.trim() || null,
-        source: $("#aSource").value, source_url: $("#aSourceUrl").value.trim() || null, featured: $("#aFeatured").checked, status: "approved"
+        source: $("#aSource").value, source_url: $("#aSourceUrl").value.trim() || null, featured: false, status: "approved"
       };
-      const { error } = await sb.from("jobs").insert(row);
+      const wantFeat = $("#aFeatured").checked;
+      const { data: ins, error } = await sb.from("jobs").insert(row).select("id").single();
       if (error) throw error;
-      setStatus(st, "Stillinga er publisert.", "ok"); e.target.reset(); loadJobs();
+      let msg = "Stillinga er publisert.";
+      if (wantFeat) { const r = await sb.rpc("feature_job", { p_job: ins.id, p_tier: "standard" }); msg += " " + (r.data || ""); }
+      setStatus(st, msg, "ok"); e.target.reset(); loadJobs();
     } catch (err) { setStatus(st, nbErr(err), "err"); }
   });
 
