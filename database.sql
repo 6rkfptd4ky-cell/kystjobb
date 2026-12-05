@@ -298,3 +298,40 @@ grant execute on function public.feature_job(uuid, text) to authenticated;
 
 -- Sjekk kvar time om framheving har gått ut, og flytt neste frå køen inn
 select cron.schedule('framheving', '7 * * * *', 'select public.refresh_featured()');
+
+-- Kystjobb: éin toppplass per fylke
+create or replace function public.feature_job(p_job uuid, p_tier text) returns text
+language plpgsql security definer set search_path = public as $$
+declare top_until timestamptz; pos int; reg text;
+begin
+  if not public.is_admin() then raise exception 'Berre admin kan framheve'; end if;
+  perform public.refresh_featured();
+  if p_tier = 'top' then
+    select region into reg from jobs where id = p_job;
+    select featured_until into top_until from jobs
+     where featured and featured_tier = 'top' and region = reg and id <> p_job limit 1;
+    if found then
+      return 'Toppplassen i ' || reg || ' er oppteken til ' || coalesce(to_char(top_until at time zone 'Europe/Oslo', 'DD.MM.YYYY'), 'vidare');
+    end if;
+    update jobs set featured = true, featured_tier = 'top', featured_until = now() + interval '14 days',
+                    featured_requested = false, featured_request_tier = null, featured_queued_at = null
+     where id = p_job;
+    return 'Toppplass i ' || reg || ' i 14 dagar';
+  elsif p_tier = 'standard' then
+    update jobs set featured_queued_at = coalesce(featured_queued_at, now()) where id = p_job and not featured;
+    perform public.refresh_featured();
+    if (select featured from jobs where id = p_job) then return 'Framheva i 14 dagar'; end if;
+    select count(*) into pos from jobs
+     where featured_queued_at is not null and not featured
+       and featured_queued_at <= (select featured_queued_at from jobs where id = p_job);
+    return 'Alle 3 plassane er opptekne. Stillinga står som nr. ' || pos || ' i køen';
+  else
+    update jobs set featured = false, featured_tier = null, featured_until = null, featured_queued_at = null,
+                    featured_requested = false, featured_request_tier = null
+     where id = p_job;
+    perform public.refresh_featured();
+    return 'Framheving fjerna';
+  end if;
+end $$;
+revoke execute on function public.feature_job(uuid, text) from anon;
+grant execute on function public.feature_job(uuid, text) to authenticated;
