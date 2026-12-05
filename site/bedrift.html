@@ -106,13 +106,14 @@
             <label for="pOrg">Organisasjonsnummer<input id="pOrg" type="text" inputmode="numeric" placeholder="123 456 789"></label>
             <label for="pLogo">Logo <small>(PNG, JPG, WEBP eller SVG, maks 1 MB)</small><input id="pLogo" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml"></label>
           </div>
-          <div><button class="btn ghost" type="submit">Lagre profil</button></div>
+          <label for="pAbout">Om bedrifta <small>(blir vist på den offentlege bedriftssida, maks 800 teikn)</small><textarea id="pAbout" maxlength="800" placeholder="Kva de driv med, kvar de held til, kva det er å jobbe hos dykk"></textarea></label>
+          <div class="actions" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><button class="btn ghost" type="submit">Lagre profil</button><a class="btn ghost sm" id="publicLink" href="#" target="_blank" rel="noopener">Sjå bedriftssida di ↗</a></div>
           <div class="status" id="profileStatus" role="status"></div>
         </form>
       </div>
 
       <div class="panel">
-        <div><div class="eyebrow">Ny stilling</div><h2>Legg ut ei stilling</h2></div>
+        <div><div class="eyebrow" id="jobEyebrow">Ny stilling</div><h2 id="jobHeading">Legg ut ei stilling</h2></div>
         <form id="jobForm">
           <div class="row">
             <label for="jTitle">Stillingstittel<input id="jTitle" type="text" required placeholder="Driftsoperatør matfisk"></label>
@@ -132,14 +133,14 @@
             <label for="jUrl">Lenke til søknad <small>(valfritt)</small><input id="jUrl" type="url" placeholder="https://"></label>
             <label for="jMail">Eller søknad på e-post<input id="jMail" type="email"></label>
           </div>
-          <fieldset class="feat-pick">
+          <fieldset class="feat-pick" id="featPick">
             <legend>Synlegheit</legend>
             <label class="check"><input type="radio" name="jFeat" value="" checked> Basis, gratis</label>
             <label class="check"><input type="radio" name="jFeat" value="standard"> Framheva i 14 dagar (<span class="js-price">1 990 kr</span>). Berre 3 plassar, elles står du i kø.</label>
             <label class="check"><input type="radio" name="jFeat" value="top"> Toppplass med ein gong i 14 dagar (<span class="js-top">2 990 kr</span>). Øvst av alle i fylket, berre 1 plass per fylke.</label>
             <small class="muted">Vi tek kontakt om faktura før framhevinga startar.</small>
           </fieldset>
-          <div><button class="btn" type="submit">Send inn stilling</button></div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" type="submit" id="jobSubmit">Send inn stilling</button><button class="btn ghost" type="button" id="jobCancel" hidden>Avbryt endring</button></div>
           <div class="status" id="jobStatus" role="status"></div>
         </form>
       </div>
@@ -170,7 +171,7 @@
   fillSelect($("#jType"), C.TYPES); fillSelect($("#jRegion"), C.REGIONS); fillSelect($("#jEmp"), C.EMPLOYMENT);
   $$(".js-price").forEach((el) => (el.textContent = C.FEATURED_PRICE));
   $$(".js-top").forEach((el) => (el.textContent = C.TOP_PRICE));
-  let company = null, user = null;
+  let company = null, user = null, editId = null, MYJOBS = new Map();
   const STATUS = { pending: "Til godkjenning", approved: "Publisert", rejected: "Avvist" };
 
   // Faner
@@ -215,13 +216,15 @@
     $("#profileName").textContent = company.name;
     $("#profileLogo").innerHTML = logoHtml(company.name, company.logo_path, "mark lg");
     $("#pName").value = company.name || ""; $("#pWeb").value = company.website || ""; $("#pContact").value = company.contact_email || ""; $("#pOrg").value = company.org_number || "";
+    $("#pAbout").value = company.about || "";
+    $("#publicLink").href = "firma.html?id=" + encodeURIComponent(company.id);
   }
 
   $("#profileForm").addEventListener("submit", async (e) => {
     e.preventDefault(); const st = $("#profileStatus"); setStatus(st, "Lagrar …");
     try {
       const file = $("#pLogo").files[0];
-      const patch = { name: $("#pName").value.trim(), website: $("#pWeb").value.trim() || null, contact_email: $("#pContact").value.trim() || null, org_number: $("#pOrg").value.replace(/\D/g, "") || null };
+      const patch = { name: $("#pName").value.trim(), website: $("#pWeb").value.trim() || null, contact_email: $("#pContact").value.trim() || null, org_number: $("#pOrg").value.replace(/\D/g, "") || null, about: $("#pAbout").value.trim() || null };
       if (file) patch.logo_path = await uploadLogo(file);
       const { data, error } = await sb.from("companies").update(patch).eq("id", company.id).select().single();
       if (error) throw error;
@@ -233,6 +236,7 @@
   $("#jobForm").addEventListener("submit", async (e) => {
     e.preventDefault(); const st = $("#jobStatus");
     if (!$("#jUrl").value.trim() && !$("#jMail").value.trim()) return setStatus(st, "Legg inn anten ei lenke til søknad eller ei e-postadresse for søknad.", "err");
+    if (editId) return saveEdit(st);
     setStatus(st, "Sender …");
     const featTier = (document.querySelector('input[name="jFeat"]:checked') || {}).value || "";
     const row = {
@@ -250,9 +254,10 @@
   });
 
   async function loadMyJobs() {
-    const { data, error } = await sb.from("jobs").select("id,title,place,region,status,deadline,created_at,featured,featured_tier,featured_until").eq("created_by", user.id).order("created_at", { ascending: false });
+    const { data, error } = await sb.from("jobs").select("id,title,type,place,region,employment,turnus,status,deadline,description,apply_url,apply_email,created_at,featured,featured_tier,featured_until,featured_requested,featured_request_tier,featured_queued_at").eq("created_by", user.id).order("created_at", { ascending: false });
     const box = $("#myJobs");
     if (error) { box.textContent = "Fekk ikkje henta stillingane."; return; }
+    MYJOBS = new Map((data || []).map((j) => [j.id, j]));
     if (!data.length) { box.innerHTML = '<div class="empty">Du har ikkje lagt ut nokon stillingar enno. Bruk skjemaet over for å legge ut den første.</div>'; return; }
     const { data: stats } = await sb.rpc("job_stats");
     const S = new Map((stats || []).map((r) => [r.job_id, r]));
@@ -264,10 +269,74 @@
       <tr><td><b>${j.status === "approved" ? `<a href="stilling.html?id=${encodeURIComponent(j.id)}">${esc(j.title)}</a>` : esc(j.title)}</b>${j.featured ? ` <span class="tag hot">${j.featured_tier === "top" ? "Topp" : "Framheva"}${j.featured_until ? " til " + fmtDate(j.featured_until.slice(0, 10)) : ""}</span>` : ""}</td><td>${esc(j.place)}, ${esc(j.region)}</td>
       <td>${j.deadline ? fmtDate(j.deadline) : "–"}</td><td><span class="tag ${j.status}">${STATUS[j.status]}</span></td>
       <td class="num">${(S.get(j.id) || {}).views || 0}</td><td class="num">${(S.get(j.id) || {}).favorites || 0}</td>
-      <td><button class="btn bad sm" type="button" data-del="${j.id}">Slett</button></td></tr>`).join("")}</tbody></table></div>
+      <td><div class="row-actions">${rowActions(j)}<button class="btn ghost sm" type="button" data-edit="${j.id}">Endre</button><button class="btn bad sm" type="button" data-del="${j.id}">Slett</button></div></td></tr>`).join("")}</tbody></table></div>
+    <div id="payBox"></div>
     <p class="muted" style="margin:10px 0 0;font-size:.82rem">Ein visning blir talt når nokon opnar annonsa (maks éin gong per person per døgn). «Lagra» er kor mange jobbsøkarar som har lagt ho i favorittane sine.</p>`;
   }
+  function rowActions(j) {
+    if (j.status !== "approved") return "";
+    if (j.featured) return "";
+    if (j.featured_queued_at) return '<span class="tag">I kø for framheving</span>';
+    if (j.featured_requested) return `<span class="tag hot">Bestilt: ${j.featured_request_tier === "top" ? "toppplass" : "framheva"}</span>`;
+    return `<button class="btn sm" type="button" data-feat="standard" data-id="${j.id}">Framhev</button><button class="btn sm" type="button" data-feat="top" data-id="${j.id}">Toppplass</button>`;
+  }
+
+  function payInfo(j, tier) {
+    const price = tier === "top" ? C.TOP_PRICE : C.FEATURED_PRICE;
+    const what = tier === "top" ? "Toppplass i " + j.region : "Framheva";
+    const link = tier === "top" ? C.PAY_LINK_TOP : C.PAY_LINK_STANDARD;
+    const pay = link
+      ? `<a class="btn" href="${esc(link)}?client_reference_id=${encodeURIComponent(j.id)}&prefilled_email=${encodeURIComponent(company.contact_email || user.email)}" target="_blank" rel="noopener">Betal ${esc(price)} med kort</a> <span class="muted">eller vent på faktura</span>`
+      : "";
+    return `<div class="panel" style="margin-top:14px;border-color:rgba(233,176,78,.5)">
+      <h3 style="margin:0">Takk for bestillinga!</h3>
+      <p style="margin:0">${esc(what)} for «${esc(j.title)}», 14 dagar, ${esc(price)} eks. mva.</p>
+      <p class="muted" style="margin:0">${link ? "Betal med kort no, så startar framhevinga så snart betalinga er registrert. Du kan òg vente på faktura." : "Vi sender faktura til " + esc(company.contact_email || user.email) + ". Framhevinga startar når bestillinga er stadfesta, vanlegvis same dag."}</p>
+      ${pay ? `<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">${pay}</div>` : ""}
+    </div>`;
+  }
+
+  function startEdit(j) {
+    editId = j.id;
+    $("#jTitle").value = j.title || ""; $("#jType").value = j.type || ""; $("#jPlace").value = j.place || ""; $("#jRegion").value = j.region || "";
+    $("#jEmp").value = j.employment || ""; $("#jTurnus").value = j.turnus || ""; $("#jDeadline").value = j.deadline || "";
+    $("#jDesc").value = j.description || ""; $("#jUrl").value = j.apply_url || ""; $("#jMail").value = j.apply_email || "";
+    $("#featPick").hidden = true; $("#jobCancel").hidden = false;
+    $("#jobEyebrow").textContent = "Endre stilling"; $("#jobHeading").textContent = j.title; $("#jobSubmit").textContent = "Lagre endringar";
+    setStatus($("#jobStatus"), "Endre det du vil, til dømes søknadsfristen, og trykk Lagre.");
+    $("#jobForm").scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+  function stopEdit() {
+    editId = null; $("#jobForm").reset(); $("#featPick").hidden = false; $("#jobCancel").hidden = true;
+    $("#jobEyebrow").textContent = "Ny stilling"; $("#jobHeading").textContent = "Legg ut ei stilling"; $("#jobSubmit").textContent = "Send inn stilling";
+  }
+  $("#jobCancel").onclick = () => { stopEdit(); setStatus($("#jobStatus"), ""); };
+  async function saveEdit(st) {
+    setStatus(st, "Lagrar …");
+    const p = {
+      title: $("#jTitle").value, type: $("#jType").value, place: $("#jPlace").value, region: $("#jRegion").value,
+      employment: $("#jEmp").value, turnus: $("#jTurnus").value, deadline: $("#jDeadline").value,
+      description: $("#jDesc").value, apply_url: $("#jUrl").value, apply_email: $("#jMail").value
+    };
+    const { data, error } = await sb.rpc("edit_job", { p_job: editId, p });
+    if (error) return setStatus(st, nbErr(error), "err");
+    stopEdit(); setStatus(st, data || "Endringane er lagra.", "ok"); loadMyJobs();
+  }
+
   $("#myJobs").addEventListener("click", async (e) => {
+    const ed = e.target.closest("[data-edit]");
+    if (ed) { const j = MYJOBS.get(ed.dataset.edit); if (j) startEdit(j); return; }
+    const fb = e.target.closest("[data-feat]");
+    if (fb) {
+      const j = MYJOBS.get(fb.dataset.id), tier = fb.dataset.feat;
+      fb.disabled = true;
+      const { error } = await sb.rpc("request_feature", { p_job: j.id, p_tier: tier });
+      if (error) { fb.disabled = false; return toast("Feil: " + nbErr(error), "err"); }
+      await loadMyJobs();
+      $("#payBox").innerHTML = payInfo(j, tier);
+      $("#payBox").scrollIntoView({ behavior: "smooth", block: "center" });
+      return;
+    }
     const b = e.target.closest("[data-del]"); if (!b) return;
     if (b.dataset.armed !== "1") { b.dataset.armed = "1"; b.textContent = "Trykk igjen for å slette"; setTimeout(() => { b.dataset.armed = ""; b.textContent = "Slett"; }, 4000); return; }
     const { error } = await sb.from("jobs").delete().eq("id", b.dataset.del);

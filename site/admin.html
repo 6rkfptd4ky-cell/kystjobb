@@ -184,7 +184,7 @@
       <summary>
         ${logoHtml(j.company_name, j.logo_path)}
         <div><h3>${esc(j.title)}</h3><div class="co">${esc(j.company_name)}</div></div>
-        <div class="side"><div class="tags">${featTags(j)}<span class="tag">${esc(j.source)}</span></div>
+        <div class="side"><div class="tags">${featTags(j)}${j.edited_at && mode === "approved" ? '<span class="tag">Endra av bedrifta</span>' : ""}<span class="tag">${esc(j.source)}</span></div>
           <span class="frist">${j.deadline ? "Frist " + fmtDate(j.deadline) : "Ingen frist"}</span>${mode === "approved" ? `<span class="frist">👁 ${(STATS.get(j.id) || {}).views || 0} · ♥ ${(STATS.get(j.id) || {}).favorites || 0}</span>` : ""}</div>
         <div class="meta"><span>${esc(j.place)}, ${esc(j.region)}</span><span>${esc(j.type)}</span><span>Lagt inn ${agoText(j.created_at).toLowerCase()}</span></div>
       </summary>

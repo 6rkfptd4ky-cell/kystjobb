@@ -101,7 +101,7 @@
           <div class="adpage-head">
             ${logoHtml(j.company_name, j.logo_path, "ad-logo")}
             <div style="min-width:0">
-              <div class="ad-co" style="font-size:.95rem">${esc(j.company_name)}</div>
+              <div class="ad-co" style="font-size:.95rem">${j.company_id ? `<a href="firma.html?id=${encodeURIComponent(j.company_id)}">${esc(j.company_name)}</a>` : esc(j.company_name)}</div>
               <h1>${esc(j.title)}</h1>
             </div>
           </div>

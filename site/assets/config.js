@@ -8,6 +8,10 @@ window.KJ_CONFIG = {
   TOP_PRICE: "2 990 kr",
   FEATURED_SLOTS: 3,
   FEATURED_DAYS: 14,
+  // Stripe-betalingslenker (Payment Links). Lim inn når Stripe-kontoen er klar, t.d. "https://buy.stripe.com/xxxx".
+  // Står dei tomme, får bedrifta beskjed om at faktura kjem på e-post.
+  PAY_LINK_STANDARD: "",
+  PAY_LINK_TOP: "",
   REGIONS: ["Finnmark", "Troms", "Nordland", "Trøndelag", "Møre og Romsdal", "Vestland", "Rogaland", "Agder"],
   TYPES: ["Driftsoperatør", "Røktar", "Brønnbåt", "Servicefartøy", "Fôrbåt", "Slakteri og prosessering", "Settefisk", "Fiskeri og mannskap", "Teknisk og vedlikehald", "Leiing og fag"],
   EMPLOYMENT: ["Fast", "Vikariat", "Sesong", "Lærling", "Sommarjobb", "Deltid"]

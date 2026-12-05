@@ -335,3 +335,60 @@ begin
 end $$;
 revoke execute on function public.feature_job(uuid, text) from anon;
 grant execute on function public.feature_job(uuid, text) to authenticated;
+
+-- Kystjobb: offentleg bedriftsside, redigere stillingar, bestille framheving
+alter table public.companies add column if not exists about text;
+alter table public.jobs add column if not exists edited_at timestamptz;
+
+-- Offentleg utdrag av bedrifter (utan e-post, org.nr og eigar)
+create or replace view public.company_public as
+  select id, name, website, logo_path, about from public.companies;
+grant select on public.company_public to anon, authenticated;
+
+-- Bedrifta endrar eiga stilling (òg forlenge fristen)
+create or replace function public.edit_job(p_job uuid, p jsonb) returns text
+language plpgsql security definer set search_path = public as $$
+begin
+  if not exists (select 1 from jobs where id = p_job and created_by = auth.uid()) then
+    raise exception 'Du kan berre endre dine eigne stillingar';
+  end if;
+  if coalesce(trim(p->>'title'), '') = '' or coalesce(trim(p->>'description'), '') = '' or coalesce(trim(p->>'place'), '') = '' then
+    raise exception 'Tittel, stad og skildring må vere fylt ut';
+  end if;
+  if (p->>'region') not in ('Finnmark','Troms','Nordland','Trøndelag','Møre og Romsdal','Vestland','Rogaland','Agder') then
+    raise exception 'Ugyldig fylke';
+  end if;
+  if nullif(p->>'deadline', '') is not null and (p->>'deadline')::date > current_date + 120 then
+    raise exception 'Søknadsfristen kan vere maks 120 dagar fram i tid';
+  end if;
+  if nullif(trim(p->>'apply_url'), '') is null and nullif(trim(p->>'apply_email'), '') is null then
+    raise exception 'Legg inn anten søknadslenke eller e-post for søknad';
+  end if;
+  update jobs set
+    title = left(trim(p->>'title'), 160), type = p->>'type', place = left(trim(p->>'place'), 80), region = p->>'region',
+    employment = nullif(p->>'employment', ''), turnus = nullif(trim(p->>'turnus'), ''),
+    deadline = nullif(p->>'deadline', '')::date, description = left(trim(p->>'description'), 6000),
+    apply_url = nullif(trim(p->>'apply_url'), ''), apply_email = nullif(trim(p->>'apply_email'), ''),
+    edited_at = now()
+  where id = p_job;
+  return 'Endringane er lagra';
+end $$;
+revoke execute on function public.edit_job(uuid, jsonb) from anon;
+grant execute on function public.edit_job(uuid, jsonb) to authenticated;
+
+-- Bedrifta bestiller framheving eller toppplass på ei publisert stilling
+create or replace function public.request_feature(p_job uuid, p_tier text) returns text
+language plpgsql security definer set search_path = public as $$
+begin
+  if p_tier not in ('standard', 'top') then raise exception 'Ugyldig val'; end if;
+  if not exists (select 1 from jobs where id = p_job and created_by = auth.uid() and status = 'approved') then
+    raise exception 'Stillinga må vere publisert og di eiga';
+  end if;
+  if exists (select 1 from jobs where id = p_job and featured) then
+    return 'Stillinga er alt framheva';
+  end if;
+  update jobs set featured_requested = true, featured_request_tier = p_tier where id = p_job;
+  return 'Bestillinga er motteken';
+end $$;
+revoke execute on function public.request_feature(uuid, text) from anon;
+grant execute on function public.request_feature(uuid, text) to authenticated;
