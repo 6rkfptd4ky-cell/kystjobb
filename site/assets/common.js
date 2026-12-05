@@ -175,7 +175,22 @@
     });
   }
 
+  // Vis «Min side» i staden for «Logg inn» når nokon er innlogga
+  async function showAccount() {
+    const { data: { session } } = await sb.auth.getSession();
+    if (!session) return;
+    const meta = session.user.user_metadata || {};
+    const seeker = meta.account_type === "seeker";
+    const href = seeker ? "konto.html" : "bedrift.html";
+    let label = seeker ? "Min side" : (meta.company_name || "Min bedrift");
+    if (label.length > 18) label = label.slice(0, 17) + "…";
+    const ll = $("#loginLink");
+    if (ll) { const svg = ll.querySelector("svg"); ll.textContent = ""; if (svg) ll.append(svg); ll.append(document.createTextNode(label)); ll.href = href; ll.title = seeker ? "Mine favorittar og jobbvarsel" : "Bedriftssida di"; }
+    $$('.drawer-links a[href="konto.html"]').forEach((a) => { a.href = href; const b = a.querySelector("b"); if (b) b.textContent = seeker ? "Min side" : "Bedriftssida di"; });
+  }
+
   document.addEventListener("DOMContentLoaded", () => {
+    showAccount();
     setupDrawer(); observe(); onScroll();
     $$(".js-contact-email").forEach((el) => (el.textContent = C.CONTACT_EMAIL));
     $$(".js-year").forEach((el) => (el.textContent = new Date().getFullYear()));

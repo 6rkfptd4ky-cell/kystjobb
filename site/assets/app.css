@@ -387,3 +387,11 @@ th.num, td.num { text-align: right; font-variant-numeric: tabular-nums; }
 .feat-pick .check input { margin-top: 3px; flex: none; }
 .plan.top { border-color: rgba(233,176,78,.75); background: linear-gradient(160deg, rgba(233,176,78,.14), transparent 70%); }
 .ad.top { border-color: #E9B04E; box-shadow: 0 0 0 1px rgba(233,176,78,.55), 0 10px 30px -12px rgba(233,176,78,.35); background: linear-gradient(160deg, rgba(233,176,78,.14), var(--surface) 60%); }
+
+/* Tekstsider (personvern) */
+.prose h1 { font-size: clamp(1.8rem, 5vw, 2.6rem); margin: 0; }
+.prose h2 { font-size: 1.2rem; margin: 18px 0 0; }
+.prose p, .prose li { color: var(--ink-2, #C9D3DC); line-height: 1.6; }
+.prose p { margin: 0; }
+.prose ul { margin: 0; padding-left: 20px; display: grid; gap: 6px; }
+.prose a { color: var(--salmon); }

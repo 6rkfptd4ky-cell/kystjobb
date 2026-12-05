@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="nn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Personvern – Kystjobb</title>
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Kystjobb">
+<meta property="og:title" content="Kystjobb – ledige stillingar i havbruk og fiskeri">
+<meta property="og:description" content="Ledige stillingar i havbruk og fiskeri, frå Agder til Finnmark. Samla på éin stad.">
+<meta property="og:image" content="https://kystjobb.no/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:url" content="https://kystjobb.no/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..900&family=Figtree:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+<header class="bar">
+  <div class="wrap">
+    <button class="menu-btn" id="menuBtn" type="button" aria-label="Opne meny" aria-expanded="false" aria-controls="drawer"><span></span><span></span><span></span></button>
+    <a class="logo" href="index.html" aria-label="Kystjobb, framside">
+      <svg class="logo-mark" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10" fill="#10273A"/><path d="M11 10v20M11 21l9-11M14 18l7 12" fill="none" stroke="#F2F5F7" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M29 10v13.5a5.5 5.5 0 0 1-9.6 3.7" fill="none" stroke="#E0A243" stroke-width="3.2" stroke-linecap="round"/><path d="M6 34.5c3-2 6-2 9 0s6 2 9 0 6-2 10 0" fill="none" stroke="#E0A243" stroke-width="1.8" stroke-linecap="round" opacity=".85"/></svg>
+      <span class="logo-word">Kystjobb</span>
+    </a>
+    <span class="bar-space"></span>
+    <a class="bar-icon" href="index.html#varsel" aria-label="Jobbvarsel på e-post" title="Jobbvarsel på e-post"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><span class="bar-icon-text">Jobbvarsel</span></a>
+    <a class="btn sm" id="loginLink" href="konto.html"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>Logg inn</a>
+    
+  </div>
+</header>
+<div class="drawer-overlay" id="drawerOverlay" hidden></div>
+<nav class="drawer" id="drawer" aria-label="Meny" hidden>
+  <div class="drawer-head">
+    <a class="logo" href="index.html"><svg class="logo-mark" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10" fill="#10273A"/><path d="M11 10v20M11 21l9-11M14 18l7 12" fill="none" stroke="#F2F5F7" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M29 10v13.5a5.5 5.5 0 0 1-9.6 3.7" fill="none" stroke="#E0A243" stroke-width="3.2" stroke-linecap="round"/><path d="M6 34.5c3-2 6-2 9 0s6 2 9 0 6-2 10 0" fill="none" stroke="#E0A243" stroke-width="1.8" stroke-linecap="round" opacity=".85"/></svg><span class="logo-word">Kystjobb</span></a>
+    <button class="drawer-close" id="drawerClose" type="button" aria-label="Lukk meny">✕</button>
+  </div>
+  <div class="drawer-links">
+    <a href="index.html#stillingar"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg><span><b>Ledige stillingar</b><small>Alle jobbane langs kysten</small></span></a>
+    <a href="index.html#varsel"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><span><b>Jobbvarsel på e-post</b><small>Få nye stillingar rett i innboksen</small></span></a>
+    <a href="index.html#kontakt"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></svg><span><b>Kontakt oss</b><small>Spørsmål, tips eller samarbeid</small></span></a>
+    <a href="bedrift.html"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="8" width="16" height="12" rx="2"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><span><b>For bedrifter</b><small>Legg ut stilling, gratis å starte</small></span></a>
+    <a href="konto.html"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span><b>Logg inn / Min konto</b><small>Favorittar og jobbvarsel</small></span></a>
+  </div>
+  <div class="drawer-foot"><small>E-post</small><span class="mail js-contact-email">post@kystjobb.no</span></div>
+</nav>
+
+<main>
+  <section>
+    <div class="wrap prose" style="max-width:760px;display:grid;gap:14px">
+      <a class="back" href="index.html">← Til framsida</a>
+      <h1>Personvern og informasjonskapslar</h1>
+      <p class="muted">Sist oppdatert 6. desember 2026</p>
+
+      <h2>Kven er ansvarleg</h2>
+      <p>Kystjobb (kystjobb.no) er driven av Lukas Aven. Har du spørsmål om personopplysningane dine, skriv til <span class="mail js-contact-email">post@kystjobb.no</span>.</p>
+
+      <h2>Kva vi samlar inn og kvifor</h2>
+      <ul>
+        <li><b>Jobbvarsel:</b> e-postadressa di og fylka og stillingstypane du har valt, for å sende deg nye stillingar på e-post.</li>
+        <li><b>Brukarkonto for jobbsøkarar:</b> e-post, passord (lagra kryptert), stillingane du har lagra, og om du vil ha e-post frå oss.</li>
+        <li><b>Bedriftskonto:</b> bedriftsnamn, organisasjonsnummer, kontakt-e-post, nettside, logo og stillingane bedrifta legg ut.</li>
+        <li><b>Kontaktskjema:</b> namn, e-post og meldinga du sender, for å kunne svare deg.</li>
+        <li><b>Visningstal:</b> vi tel kor mange gonger ei stilling blir opna, utan å lagre kven som opna ho.</li>
+      </ul>
+      <p>Vi sel ikkje opplysningane dine og deler dei ikkje med andre enn tenestene under, som vi treng for å drive sida.</p>
+
+      <h2>Tenester vi brukar</h2>
+      <ul>
+        <li><b>Supabase:</b> database og innlogging.</li>
+        <li><b>Brevo:</b> utsending av jobbvarsel på e-post.</li>
+        <li><b>Netlify:</b> drift av nettsida og kontaktskjemaet.</li>
+        <li><b>NAV:</b> mange av stillingane er henta frå NAV si offentlege stillingsdatabase og er merka med kjelde.</li>
+      </ul>
+
+      <h2>Informasjonskapslar og lokal lagring</h2>
+      <p>Kystjobb brukar <b>ingen</b> informasjonskapslar for sporing eller reklame. Nettlesaren din lagrar berre det som trengst for at sida skal fungere:</p>
+      <ul>
+        <li>at du er innlogga, om du har logga inn</li>
+        <li>at ei stilling alt er talt som vist i dag, så same visning ikkje blir talt fleire gonger</li>
+      </ul>
+      <p>Difor spør vi ikkje om samtykke til informasjonskapslar. Tek vi i bruk statistikk- eller reklameverktøy seinare, spør vi deg først.</p>
+
+      <h2>Kor lenge vi tek vare på opplysningane</h2>
+      <p>Så lenge du er påmeld jobbvarsel eller har konto. Meldar du deg av eller slettar kontoen, slettar vi opplysningane.</p>
+
+      <h2>Rettane dine</h2>
+      <p>Du kan be om innsyn i, retting av eller sletting av opplysningane dine ved å skrive til <span class="mail js-contact-email">post@kystjobb.no</span>. Du kan melde deg av jobbvarsel med lenka nedst i kvar e-post. Meiner du at vi handsamar opplysningane dine feil, kan du klage til <a href="https://www.datatilsynet.no" target="_blank" rel="noopener">Datatilsynet</a>.</p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-bottom" style="border:0;padding:0">
+      <span>© <span class="js-year">2026</span> Kystjobb · <span class="mail js-contact-email">post@kystjobb.no</span></span>
+      <span><a href="personvern.html">Personvern</a> · <a href="index.html#kontakt">Kontakt oss</a></span>
+    </div>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.js"></script>
+<script src="assets/config.js"></script>
+<script src="assets/common.js"></script>
+</body>
+</html>
