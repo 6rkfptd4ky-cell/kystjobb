@@ -157,10 +157,8 @@
       </div>
       <div>
         <h4>Kontakt oss</h4>
-        <form id="contactForm" name="kontakt" method="POST" data-netlify="true" netlify-honeypot="bot-field">
-          <input type="hidden" name="form-name" value="kontakt">
-          <input type="hidden" name="subject" id="cSubject" value="[Kystjobb – Anna] Ny melding">
-          <p hidden><label>Ikkje fyll ut: <input name="bot-field"></label></p>
+        <form id="contactForm" name="kontakt">
+          <p hidden><label>Ikkje fyll ut: <input name="bot-field" id="cBot" tabindex="-1" autocomplete="off"></label></p>
           <div class="row">
             <label for="cName">Namn<input id="cName" name="namn" type="text" required autocomplete="name"></label>
             <label for="cEmail">E-post<input id="cEmail" name="epost" type="email" required autocomplete="email"></label>
