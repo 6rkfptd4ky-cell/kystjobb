@@ -340,15 +340,10 @@ grant execute on function public.feature_job(uuid, text) to authenticated;
 alter table public.companies add column if not exists about text;
 alter table public.jobs add column if not exists edited_at timestamptz;
 
--- Byt ut visninga company_public med ein funksjon som berre gir ut trygge felt for éi bedrift
-
-create or replace function public.company_info(p_id uuid)
-returns table (id uuid, name text, website text, logo_path text, about text)
-language sql stable security definer set search_path = public as $$
-  select c.id, c.name, c.website, c.logo_path, c.about from public.companies c where c.id = p_id;
-$$;
-grant execute on function public.company_info(uuid) to anon, authenticated;
-
+-- Offentleg utdrag av bedrifter (utan e-post, org.nr og eigar)
+create or replace view public.company_public as
+  select id, name, website, logo_path, about from public.companies;
+grant select on public.company_public to anon, authenticated;
 
 -- Bedrifta endrar eiga stilling (òg forlenge fristen)
 create or replace function public.edit_job(p_job uuid, p jsonb) returns text

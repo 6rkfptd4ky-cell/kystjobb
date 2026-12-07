@@ -86,7 +86,7 @@
 
   async function load() {
     if (!id || !/^[0-9a-f-]{36}$/i.test(id)) return notFound();
-    const { data: c, error } = await sb.rpc("company_info", { p_id: id }).maybeSingle();
+    const { data: c, error } = await sb.from("company_public").select("*").eq("id", id).maybeSingle();
     if (error || !c) return notFound();
     document.title = `${c.name} – Kystjobb`;
     const web = c.website && /^https?:\/\//i.test(c.website) ? `<a href="${esc(c.website)}" target="_blank" rel="noopener">${esc(c.website.replace(/^https?:\/\//i, "").replace(/\/$/, ""))} ↗</a>` : "";
