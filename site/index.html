@@ -88,7 +88,12 @@
       <div class="section-line" data-reveal></div>
       <div class="section-head" data-reveal>
         <div><div class="eyebrow">Ledige stillingar</div><h2>Finn neste tur</h2></div>
-        <span class="count" id="count" aria-live="polite"></span>
+        <div class="sort-row"><span class="count" id="count" aria-live="polite"></span>
+          <label class="sort"><span class="sr">Sorter</span><select id="sort" aria-label="Sorter stillingane">
+            <option value="new">Nyaste først</option>
+            <option value="old">Eldste først</option>
+            <option value="deadline">Frist snarast</option>
+          </select></label></div>
       </div>
       <div class="ads" id="jobs">
         <div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div>
@@ -209,7 +214,7 @@
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeAll(); });
   $("#featPrice").textContent = C.FEATURED_PRICE; $("#topPrice").textContent = C.TOP_PRICE;
 
-  const state = { q: "", regions: [], types: [], emps: [] };
+  const state = { q: "", regions: [], types: [], emps: [], sort: "new" };
   // Lærling og sommarjobb blir òg funne på tittelen, sidan NAV ikkje alltid merkjer dei
   const EMP_WORDS = { "Lærling": /lærling|lærekandidat/i, "Sommarjobb": /sommer|sommar/i, "Sesong": /sesong/i, "Vikariat": /vikar/i };
   const empMatch = (j) => state.emps.some((e) => j.employment === e || (EMP_WORDS[e] && EMP_WORDS[e].test(j.title || "")));
@@ -230,6 +235,12 @@
       (!state.types.length || state.types.includes(j.type)) &&
       (!state.emps.length || empMatch(j)) &&
       (!q || [j.title, j.company_name, j.place, j.region, j.type, j.turnus, j.employment].join(" ").toLowerCase().includes(q)));
+    // Framheva og toppplass står alltid først, resten etter valt sortering
+    const rank = (j) => (j.featured ? (j.featured_tier === "top" ? 0 : 1) : 2);
+    const t = (j) => new Date(j.created_at).getTime();
+    const dl = (j) => (j.deadline ? new Date(j.deadline + "T12:00:00").getTime() : Infinity);
+    const by = { new: (a, b) => t(b) - t(a), old: (a, b) => t(a) - t(b), deadline: (a, b) => dl(a) - dl(b) || t(b) - t(a) }[state.sort] || ((a, b) => t(b) - t(a));
+    list.sort((a, b) => rank(a) - rank(b) || by(a, b));
     $("#count").textContent = list.length + (list.length === 1 ? " stilling" : " stillingar");
     const box = $("#jobs");
     if (!JOBS.length) { box.innerHTML = '<div class="empty">Det ligg ingen stillingar ute akkurat no. Meld deg på jobbvarsel, så får du beskjed når nye kjem.</div>'; return; }
@@ -272,6 +283,8 @@
 
   $("#searchForm").addEventListener("submit", (e) => { e.preventDefault(); state.q = $("#q").value; syncFilters(); closeAll(); render(); document.getElementById("stillingar").scrollIntoView(); });
   $("#q").addEventListener("input", (e) => { state.q = e.target.value; render(); });
+  try { const sv = localStorage.getItem("kj-sort"); if (sv) { state.sort = sv; $("#sort").value = sv; } } catch (e) {}
+  $("#sort").addEventListener("change", (e) => { state.sort = e.target.value; try { localStorage.setItem("kj-sort", state.sort); } catch (x) {} render(); });
   function syncFilters() { state.regions = picked("fr"); state.types = picked("ft"); state.emps = picked("fe"); }
   ["#fRegions", "#fTypes"].forEach((id) => $(id).addEventListener("change", () => { syncFilters(); render(); }));
   document.querySelectorAll('.search .multi-clear').forEach((b) => b.addEventListener("click", () => { syncFilters(); render(); }));
